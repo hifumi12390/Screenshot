@@ -1,0 +1,108 @@
+path	sha256	origin	disposition
+_asyncio.pyd	746bc8fa88282afe19dc60e426cc0a75bea3bd137cca06a0b57a30bd31459403	CPython embed ZIP	include
+_bz2.pyd	00b8ca9a338d2b47285c9e56d6d893db2a999b47216756f18439997fb80a56e3	CPython embed ZIP	include
+_ctypes.pyd	c148292328f0aab7863af82f54f613961e7cb95b7215f7a81cafaf45bd4c42b7	CPython embed ZIP	include
+_decimal.pyd	980a63f2b39cf16910f44384398e25f24482346a482addb00de42555b17d4278	CPython embed ZIP	include
+_elementtree.pyd	02e30b6a2bee5be5336e40a9c89575603051bde86f9c9cdc78b7fa7d9b7bd1f0	CPython embed ZIP	include
+_hashlib.pyd	87dd0c858620287454fd6d31d52b6a48eddbb2a08e09e8b2d9fdb0b92200d766	CPython embed ZIP	include
+_lzma.pyd	f5e01b516c2c23035f7703e23569dec26c5616c05a929b2580ae474a5c6722c5	CPython embed ZIP	include
+_msi.pyd	0f876c25188d1dde26eb852251439a6ec8edc1bc921be026f819eeb8686db2af	CPython embed ZIP	include
+_multiprocessing.pyd	975c1947798e3c39898c86675ca1eb68249f77361f41f172f9800275227213b9	CPython embed ZIP	include
+_overlapped.pyd	ca106e4dfdeafeabf9e98956d3d8d0cb73e109f1a96f1a7e35bc47dbd7c7e164	CPython embed ZIP	include
+_queue.pyd	3f8e7e6aa13b417acc78b63434fb1144e6319a010a9fc376c54d6e69b638fe4c	CPython embed ZIP	include
+_socket.pyd	a19e3c7c03ef1b5625790b1c9c42594909311ab6df540fbf43c6aa93300ab166	CPython embed ZIP	include
+_sqlite3.pyd	ff6a2a2f38b21b7784f97d604c99961d8c07ef455f7908110a4e893835d42b76	CPython embed ZIP	include
+_ssl.pyd	ba5388d6a6557d431e086734a3323621dc447f63ba299b0a815e5837cf869678	CPython embed ZIP	include
+_uuid.pyd	e6aa7f1637e211251c9d6f467203b2b6d85e5bc2d901699f2a55af637fa89250	CPython embed ZIP	include
+_zoneinfo.pyd	7e7b4157e401f8281fd85b68f2e21c828bf739c91416b2824dd22cb385eef819	CPython embed ZIP	include
+libcrypto-3.dll	05fe080eab7fc535c51e10c1bd76a2f3e6217f9c91a25034774588881c3f99de	CPython embed ZIP	include
+libffi-8.dll	eff52743773eb550fcc6ce3efc37c85724502233b6b002a35496d828bd7b280a	CPython embed ZIP	include
+libssl-3.dll	2e9fbcd8f7fdc13a5179533239811456554f2b3aa2fb10e1b17be0df81c79006	CPython embed ZIP	include
+pyexpat.pyd	c7c7564f7f874fb660a46384980a2cf28bc3e245ca83628a197ccf861eab5560	CPython embed ZIP	include
+python.exe	5f7b89a612c9b8af1d6456cdfcd1dbe5ca630849e79aebced9bee9a6694952ec	CPython embed ZIP	include
+python3.dll	db84bc052cfb121fe4db36242ba5f1d2c031b600ef5d8d752cf25b7c02b6bac6	CPython embed ZIP	include
+python311.dll	0817a2a657a24c0d5fbb60df56960f42fc66b3039d522ec952dab83e2d869364	CPython embed ZIP	include
+pythonw.exe	d5355e1de2a5195dccb1ba524b146aa7705be71af18d876819756838251b37b3	CPython embed ZIP	include
+select.pyd	bae0974390945520eb99ab32486c6a964691f8f4a028ac408d98fa8fb0db7d90	CPython embed ZIP	include
+site/PIL/_avif.cp311-win_amd64.pyd	93d18fd6e9170db341560cc3b3909e01346fcaad6ac26128bb8fafca65b4c546	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_imaging.cp311-win_amd64.pyd	1ead5ef5fb2b0b40d5a92c4baa5e4e111b187e9f9f4e895a1ab8cea8e12318f2	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_imagingcms.cp311-win_amd64.pyd	6b2b71a29b684727c100cbe2810a69cde03d32fd489150f90ef7ca155556a5fe	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_imagingft.cp311-win_amd64.pyd	6661a925b55bc9c0465699a64327b3b7602d1b04391caf5ab88efa77e8569838	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_imagingmath.cp311-win_amd64.pyd	c7b33008753087a66980ea6e79e59b38191f0a8e3eb61b6bba030d8058128359	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_imagingmorph.cp311-win_amd64.pyd	5fb6ac5e4421ca73765ce283fc13f49d67e0932bba9d5155435baecada5c316a	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_imagingtk.cp311-win_amd64.pyd	d3a5ebaf8a550fe1e3a5baed6eac89e6e21a5ccd3c8f8f22ae577a57248173c7	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/PIL/_webp.cp311-win_amd64.pyd	2d5846f349212f73e613ab18076851d360d3deb0dd7b41db76357ed06e65f39d	pillow-13.0.0-cp311-cp311-win_amd64.whl	include
+site/bin/f2py.exe	ba78633d6ce449177b564d87a8d535402ac4ce740e074fc7c477c71b8f299ec5	local-generated	exclude
+site/bin/idna.exe	ce98892e651de580878f3c63df1a3d981b565348a0bd41c04cc46a3f008432e9	local-generated	exclude
+site/bin/isympy.exe	d89fd4cadba64bde09c02c80dc880c5d5652d4e2663bc5409a0310f20a48fcd6	local-generated	exclude
+site/bin/normalizer.exe	c830298e3713b72eb76c2381ba4261e92ef9052654f1297921c205c7953a6a94	local-generated	exclude
+site/bin/numpy-config.exe	cf7555d0f13d3e940b6aef00cfccaea4680c9bd8a9e0c85ff45a84874c0bb166	local-generated	exclude
+site/bin/onnxruntime_test.exe	8691374cc0fa4ba5691f08391b125fe1631b5a2ffefe6ac46960fd0e06cf68f7	local-generated	exclude
+site/bin/rapidocr.exe	28f39bbb91395a81e2e85b734027403114c68fb25bf7d868cfd990e1753e9fd8	local-generated	exclude
+site/bin/tqdm.exe	2af93503047dff369c484482fca8303d0798fcf71a326580f3904e01efe5f3d6	local-generated	exclude
+site/charset_normalizer/cd.cp311-win_amd64.pyd	71f058fba64042b52ffa94a5637e57208fa9a3e027be2ea8ed2ddb3ce8ea462f	charset_normalizer-3.5.2-cp311-cp311-win_amd64.whl	include
+site/charset_normalizer/md.cp311-win_amd64.pyd	d5c25e49d631c6160db27f126ba83c4621212a9be45c9f5c0a2ddc415692c945	charset_normalizer-3.5.2-cp311-cp311-win_amd64.whl	include
+site/cv2/cv2.pyd	cac7ab5a527250083269441b45d39e90a0dcafabb5d5b524b8c706f3c0b4ae55	opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl	include
+site/cv2/opencv_videoio_ffmpeg510_64.dll	939bb62c07dd6884fef14d31bd423aee1be8f6a08cac599593b73540b8e3c326	opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl	exclude
+site/google/_upb/_message.pyd	58a206771b73f129d45dd2cda625bd4f7d6347b5f2d6dd76b4dbf4d2c6e3ac59	protobuf-7.36.2-cp310-abi3-win_amd64.whl	include
+site/numpy.libs/libscipy_openblas64_-63c857e738469261263c764a36be9436.dll	63c857e738469261263c764a36be9436ebdeaa272e340a828f42047a97131080	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy.libs/msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll	a4c2229bdc2a2a630acdc095b4d86008e5c3e3bc7773174354f3da4f5beb9cde	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_multiarray_tests.cp311-win_amd64.lib	16fc9dd99e8e3bd1b9ab9ece45369c26a3adc2b5094dbffb1221cbae0abfe8e0	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_multiarray_tests.cp311-win_amd64.pyd	adf0e01de577f4ccc2a11099c817cb41c8a78b6174175356dd62e745075cfac8	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_multiarray_umath.cp311-win_amd64.lib	c9c36385607d27710eea6c32caf39c09733f83d34a16ad8e64438cc4d2c48db4	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_multiarray_umath.cp311-win_amd64.pyd	4fb4c5d62a6bd766eea716350eaf5396580e33cf7dc159e305488d1b7d72dad2	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_operand_flag_tests.cp311-win_amd64.lib	f0415611dcf12f9c41b5bf6f8542c1181000eafe13cc186a3d5840768b937587	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_operand_flag_tests.cp311-win_amd64.pyd	a0cd2c78890a871bb255a0111f9ed7ec2c9fe30f56995b0a7fcebe4dd5d23a69	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_rational_tests.cp311-win_amd64.lib	fddd8148fba32865947bb15b8a48339fb67119fca8adfe3fe531e56cfb938ebc	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_rational_tests.cp311-win_amd64.pyd	b2c0167071fb5859a5cdc44d07cf9f825e618fcf47d6b54b9ad17aae182d3c0f	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_simd.cp311-win_amd64.lib	93ae60073f5cc93b267f9a9fd97326eee76668b119add2bd588272a06d060d37	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_simd.cp311-win_amd64.pyd	cf64eb2c4af10e1b1795acf8056ec108da258ecf68d799353d86a7105c6238ac	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_struct_ufunc_tests.cp311-win_amd64.lib	fbc8f78376ffbb511b7c9897248e9eb716fe8ec62c0010eb2780f5c1fe73554a	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_struct_ufunc_tests.cp311-win_amd64.pyd	76814ca65e5347e05b6d07a903152711f8656783f1efe47233a6e8175723a404	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_umath_tests.cp311-win_amd64.lib	e0fd42e5bfee1a1027e3aa9b35d1424282a45456e757e405005fc17d16a76d46	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/_umath_tests.cp311-win_amd64.pyd	d13b14e94223279dfff3171655fe6c55fb847459a2014ba3ba34bb951edbdd8c	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/_core/lib/npymath.lib	71ae2562b41c0b9a28ab998ababeb52370cbc071710f0eaac724afc5cf6efd98	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/fft/_pocketfft_umath.cp311-win_amd64.lib	f62346d9d6316a8bb564670a5f74eefa084830de6ef601553564fb3227891c4a	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/fft/_pocketfft_umath.cp311-win_amd64.pyd	e22ee51c9761e8cb2e153efc321d09cb656c5573488e55167f69d6e070d22466	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/linalg/_umath_linalg.cp311-win_amd64.lib	21d958f8ef702e52d50d9ce7803f1cbd1d27d5bc78db0bf52fd87afaca25ac16	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/linalg/_umath_linalg.cp311-win_amd64.pyd	8742391ee3d6dfb4a6e41418626bb45048b102e05229d424279ddefb877d9cd6	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/linalg/lapack_lite.cp311-win_amd64.lib	cf255eb1c29dfe582950fcdd3628da5d6a2e90e8be2dd7d076dd1f67872fb590	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/linalg/lapack_lite.cp311-win_amd64.pyd	402813d0433d382d1bdbb24e51b87b008ef26e7479743b07a8b74207591894b0	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_bounded_integers.cp311-win_amd64.lib	4896d34c52e6ab8cfc1fdf0007ed208102f5bbd3f28f5e8f3d0c5e47fb7f68e8	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_bounded_integers.cp311-win_amd64.pyd	418dc5293b11f83a70c63ef77c3c9ca0dc4b9f20c7fadb4625805480305ddcef	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_common.cp311-win_amd64.lib	88e242b5b999c04f302e5022c8be1d8c32dbac04c0201b60e792a8f468f7a297	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_common.cp311-win_amd64.pyd	f2cdbaa3d3d0dd8f5b74b7b4630470d609be4e4d31f8e37f8681e6c3c5aca895	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_generator.cp311-win_amd64.lib	bc5cec821f09b8c528a9ff70cfd0fb844ce568856cf0cfca71913cc41d860d7b	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_generator.cp311-win_amd64.pyd	91f53ff9a803213ea5fa38b73be057b448be1728b4a353586d10f08d4f2c021c	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_mt19937.cp311-win_amd64.lib	154cae8c47daa10687077b047a7bd99a2a69a317e7fcab05644aab76d545f85b	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_mt19937.cp311-win_amd64.pyd	e66de88dbf0b9a2ae67576cf2f4e7c220e10729d445403787bc8b58f4e8a6750	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_pcg64.cp311-win_amd64.lib	2eaa46ad7b87cb6cf883e3d83b570ca4f8117881a74e05897c744f50917a1ad5	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_pcg64.cp311-win_amd64.pyd	16e4f9401783c502d82bce06263d98c985c841f3115d301741b22413bbbff851	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_philox.cp311-win_amd64.lib	406789b881d89be202d61663ee0156ee703c8dc642d25e2808802dd0029c66db	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_philox.cp311-win_amd64.pyd	56c44540e500dfb820e5a75004b5cf9945a648a87d0e40d64672325dd22fa3c1	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_sfc64.cp311-win_amd64.lib	183760427ece9ef70425800f14a4a847c348ad0b90dbb2c65342a93109c301af	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/_sfc64.cp311-win_amd64.pyd	23f03f25c5528ca51c11846bcbb5aaaee7c1c518897249865c47dca913c43863	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/bit_generator.cp311-win_amd64.lib	005163a6aba2838c37b68617af67c83586ac5e3b95cb57f003e6d3daf6fa80f7	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/bit_generator.cp311-win_amd64.pyd	eafa63966c1b3e34397bec8fef991dee5a7944b09058b38afd9f2de40acfd141	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/lib/npyrandom.lib	cf714569312f67f7c8ff83c50c4988bb0c4b679279aa223ee4bae72f97a7d12c	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/mtrand.cp311-win_amd64.lib	2ab8d47712577d80d4ea7cecde8356af4ef2ba4179f53cf19cd1f7d070eecea0	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/numpy/random/mtrand.cp311-win_amd64.pyd	6f8a3d3ce835c6cd4fea9e4425b757b268ad69b0cef201a225f6cbd1b453182a	numpy-2.4.6-cp311-cp311-win_amd64.whl	include
+site/onnxruntime/capi/onnxruntime.dll	ef720fc44a4ea48626bfe1ebd29642de20222d7f104a509ea305d9f3cb3b7850	onnxruntime-1.24.4-cp311-cp311-win_amd64.whl	include
+site/onnxruntime/capi/onnxruntime_providers_shared.dll	f123ce89224771bfeaf60a21cec31672985b731c312541da82bafaf38933f02c	onnxruntime-1.24.4-cp311-cp311-win_amd64.whl	include
+site/onnxruntime/capi/onnxruntime_pybind11_state.pyd	fbd869b4b1ffee09a715b92a0b86a4b3fe30dbcca828b1992d0bc6485592992b	onnxruntime-1.24.4-cp311-cp311-win_amd64.whl	include
+site/pyclipper/_pyclipper.cp311-win_amd64.pyd	34669b3306ad18b3f3842544926c1670839e3ea7a6d07f4b31eb7f97b909645b	pyclipper-1.4.0-cp311-cp311-win_amd64.whl	include
+site/shapely.libs/geos-bf067cd6ff74ee0ad5f3ff52c7ef08c9.dll	0948bdb5c70b82e5055b55e9419b78d68372b1d0ec877277fa6e79276f6299b9	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely.libs/geos_c-6dd9fd915eef8a7928285416bef1e666.dll	6e65985b30831761887de3217853a720147626b18cb41668cd2bdc43d1bcded1	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely.libs/msvcp140-0fa7eb792d3fbcf2233e4ea47e9144b9.dll	0fa7eb792d3fbcf2233e4ea47e9144b9b1309ba8ed5d4731a72fffa8f4f556d6	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely/_geometry_helpers.cp311-win_amd64.lib	7e844bd0c4efa6f25ccb2ba9d24d7e82e0b313c73e23067e3394cb5cac815cd3	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely/_geometry_helpers.cp311-win_amd64.pyd	39d2b4b38296d4546e27013b98525af5a1ed91947a0feef41825a0dc6c08d3bc	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely/_geos.cp311-win_amd64.lib	31ce41a85227bfd6d481f7630344f8559bb248924028d2cd3a7fe249d5a9acf1	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely/_geos.cp311-win_amd64.pyd	218c857d0bd5499f5c82c5235baca0e6c632f7cc0e503efc24c4286e9b59993b	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely/lib.cp311-win_amd64.lib	65556be2d9802926a474807bb036893a331e095fd4c5aec36dfbe015af76be28	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/shapely/lib.cp311-win_amd64.pyd	50be0f564d51f7ed88d4ebf6db0ea72fd7c1c1c89321614b3df71c6a72cb8f58	shapely-2.2.0-cp311-cp311-win_amd64.whl	include
+site/yaml/_yaml.cp311-win_amd64.pyd	d01ff509b275a4ca7bae680b7e3688225ff11c2d0da1895d02c9c50da1848e62	pyyaml-6.0.4-cp311-cp311-win_amd64.whl	include
+sqlite3.dll	314bba62f4a1628b986afc94c09dc29cdaf08210eae469440fbf46bcdb86d3fd	CPython embed ZIP	include
+unicodedata.pyd	37c68617fa02a2cadced17ef724e2d450ef12a8a37215da789a4679fde1c5c02	CPython embed ZIP	include
+vcruntime140.dll	4d292623516f65c80482081e62d5dadb759dc16e851de5db24c3cbb57b87db83	CPython embed ZIP	include
+vcruntime140_1.dll	a113f192195f245f17389e6ecbed8005990bcb2476ddad33f7c4c6c86327afe5	CPython embed ZIP	include
+winsound.pyd	b79c9bd9114b7f243f5a80ffd2de5c5942fc64ceec4a52a048bb4a07848b9239	CPython embed ZIP	include

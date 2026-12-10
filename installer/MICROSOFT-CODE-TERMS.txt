@@ -1,0 +1,9 @@
+Screenshot Setup - terms for bundled Microsoft Distributable Code
+
+These terms apply only to Microsoft Distributable Code linked into binaries in this installer, not to Screenshot, Python itself, the OCR models, or other third-party components. The applicable notices and licenses for those components are supplied separately. These terms do not limit rights granted under those licenses, including replacement and reverse engineering to debug a modified LGPL library.
+
+Microsoft retains all rights in its Distributable Code. Use the Microsoft Distributable Code only in object-code form as part of Screenshot on the supported Microsoft Windows platform. Do not distribute it separately or redistribute the copy in this installer without separate written authorization and requiring any distributors and external end users to agree to equally protective terms. Do not alter or remove copyright, trademark or patent notices. Do not reverse engineer, decompile or disassemble the Microsoft Distributable Code except to the extent applicable law expressly permits it despite this limitation. Do not use it in malicious, deceptive or unlawful programs or in violation of applicable export laws. Do not use Microsoft's trademarks to imply that Microsoft produced or endorses Screenshot.
+
+To the extent permitted by applicable law, Microsoft Distributable Code is provided as is, without warranties or conditions, and Microsoft is not liable for damages arising from its use. Mandatory consumer rights are unaffected.
+
+If you do not agree to these terms, cancel setup. For the upstream notices, see third-party/ocr/notices/supplement/CPython/crtlicense.txt and the other notices shipped with Screenshot.

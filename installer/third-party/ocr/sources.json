@@ -1,0 +1,131 @@
+{
+  "sources/certifi-2026.11.20.tar.gz": {
+    "url": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
+    "sha256": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
+  },
+  "sources/tqdm-4.70.1.tar.gz": {
+    "url": "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz",
+    "sha256": "cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4"
+  },
+  "sources/shapely-2.2.0.tar.gz": {
+    "url": "https://files.pythonhosted.org/packages/f3/ab/924b6e202f796d270a3041a230151f7908db5ea48c74effe6f8023e9bd05/shapely-2.2.0.tar.gz",
+    "sha256": "e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c"
+  },
+  "sources/pyclipper-1.4.0.tar.gz": {
+    "url": "https://files.pythonhosted.org/packages/f6/21/3c06205bb407e1f79b73b7b4dfb3950bd9537c4f625a68ab5cc41177f5bc/pyclipper-1.4.0.tar.gz",
+    "sha256": "9882bd889f27da78add4dd6f881d25697efc740bf840274e749988d25496c8e1"
+  },
+  "sources/geos-3.14.1.tar.bz2": {
+    "url": "https://download.osgeo.org/geos/geos-3.14.1.tar.bz2",
+    "sha256": "3c20919cda9a505db07b5216baa980bacdaa0702da715b43f176fb07eff7e716"
+  },
+  "sources/geos-build/install_geos.cmd": {
+    "url": "https://raw.githubusercontent.com/shapely/shapely/2.2.0/ci/install_geos.cmd",
+    "sha256": "540ece44323dfdff7cabd8cee8c4206fd086cfeeda9d9672845c6be251f2b89e"
+  },
+  "sources/geos-build/release.yml": {
+    "url": "https://raw.githubusercontent.com/shapely/shapely/2.2.0/.github/workflows/release.yml",
+    "sha256": "2f6c2cfe1954b6b969519badd332f64b17f089d8dbd18475089bf6f1bdd7578f"
+  },
+  "sources/ort-eigen/cmake/deps.txt": {
+    "url": "https://raw.githubusercontent.com/raymondxyang/onnxruntime/2d924974ef147392ced8409d36bd6d2e7fcc8a74/cmake/deps.txt",
+    "sha256": "0ef6f9d7d8945b56b759ae29108ecc61d8ee7242e282cfc6ceae4be72ddee15d"
+  },
+  "sources/ort-eigen/cmake/external/eigen.cmake": {
+    "url": "https://raw.githubusercontent.com/raymondxyang/onnxruntime/2d924974ef147392ced8409d36bd6d2e7fcc8a74/cmake/external/eigen.cmake",
+    "sha256": "9db439c44f215186d3e8bde7970affd03d8fa911d89cac19adc30ed681ff32a2"
+  },
+  "sources/ort-eigen/cmake/patches/eigen/s390x-build.patch": {
+    "url": "https://raw.githubusercontent.com/raymondxyang/onnxruntime/2d924974ef147392ced8409d36bd6d2e7fcc8a74/cmake/patches/eigen/s390x-build.patch",
+    "sha256": "6d41f4504f665bc591336c668a1aa16ffc5e0f02fe9c2f9c46c6f5660b54c849"
+  },
+  "sources/ort-eigen/cmake/patches/eigen/s390x-build-werror.patch": {
+    "url": "https://raw.githubusercontent.com/raymondxyang/onnxruntime/2d924974ef147392ced8409d36bd6d2e7fcc8a74/cmake/patches/eigen/s390x-build-werror.patch",
+    "sha256": "a1a7b0ca8382cb00542587b6bc725f59abd59ad5bb491825f7876ad6e344ef0b"
+  },
+  "sources/ort-eigen/cmake/vcpkg-ports/eigen3/portfile.cmake": {
+    "url": "https://raw.githubusercontent.com/raymondxyang/onnxruntime/2d924974ef147392ced8409d36bd6d2e7fcc8a74/cmake/vcpkg-ports/eigen3/portfile.cmake",
+    "sha256": "fb2304afbb8f71650c255926732de8aa6f55f7dba9abcf3a318b741f794fd402"
+  },
+  "sources/eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.zip": {
+    "url": "https://codeload.github.com/eigen-mirror/eigen/zip/1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+    "sha256": "6a60d76351f97132669daeeb721d6bf14b008101883ad2d687a3201c5c461eb0"
+  },
+  "notices/supplement/flatbuffers/LICENSE": {
+    "url": "https://raw.githubusercontent.com/google/flatbuffers/v25.12.19/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "notices/supplement/PaddleOCR/LICENSE": {
+    "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/main/LICENSE",
+    "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+  },
+  "notices/supplement/Intel/ippicv_win/third-party-programs.txt": {
+    "url": "https://raw.githubusercontent.com/opencv/opencv_3rdparty/4fe81acdb1688d5f2a3fa6f34b1c28793e706f0b/ippicv/ippicv_2026.1.0_win_intel64_20260922_general.zip",
+    "member": "ippicv_win/third-party-programs.txt",
+    "sha256": "2ea8ba96b484e473c3d93ef17a549a2a1e2be3bac363d08f47f46b17e78a349f",
+    "archive_sha256": "b3821238b07bd25f33cba7c2756557a90bb7f20584c406003881a480b7a31be4"
+  },
+  "model-card-det": {
+    "url": "https://huggingface.co/api/models/PaddlePaddle/PP-OCRv5_mobile_det",
+    "revision": "0d63e78e2b680928f6b1747d76a08db6e645efb7",
+    "license": "apache-2.0"
+  },
+  "model-card-rec": {
+    "url": "https://huggingface.co/api/models/PaddlePaddle/PP-OCRv5_mobile_rec",
+    "revision": "682f20538d8c086cb2128e5cfac775e6c4904e85",
+    "license": "apache-2.0"
+  },
+  "model-collection": {
+    "url": "https://www.modelscope.cn/api/v1/models/RapidAI/RapidOCR",
+    "license": "Apache License 2.0"
+  },
+  "notices/supplement/CPython/crtlicense.txt": {
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.11.9/PC/crtlicense.txt",
+    "sha256": "3c71b3ae243121f6f227374cd1ef7c59ed07b1969b330d0e947f91a3a1b3fd73"
+  },
+  "notices/supplement/CPython/expat-COPYING": {
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.11.9/Modules/expat/COPYING",
+    "sha256": "122f2c27000472a201d337b9b31f7eb2b52d091b02857061a8880371612d9534"
+  },
+  "notices/supplement/CPython/OpenSSL-LICENSE": {
+    "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.0.13/LICENSE.txt",
+    "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  },
+  "notices/supplement/CPython/bzip2-LICENSE": {
+    "url": "https://raw.githubusercontent.com/python/cpython-source-deps/bzip2-1.0.8/LICENSE",
+    "sha256": "c6dbbf828498be844a89eaa3b84adbab3199e342eb5cb2ed2f0d4ba7ec0f38a3"
+  },
+  "notices/supplement/CPython/xz-COPYING": {
+    "url": "https://raw.githubusercontent.com/python/cpython-source-deps/xz-5.2.5/COPYING",
+    "sha256": "bcb02973ef6e87ea73d331b3a80df7748407f17efdb784b61b47e0e610d3bb5c"
+  },
+  "notices/supplement/CPython/zlib-LICENSE": {
+    "url": "https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE",
+    "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+  },
+  "notices/supplement/CPython/libffi-LICENSE": {
+    "url": "https://raw.githubusercontent.com/libffi/libffi/v3.4.4/LICENSE",
+    "sha256": "2c9c2acb9743e6b007b91350475308aee44691d96aa20eacef8e199988c8c388"
+  },
+  "notices/supplement/Clipper/BOOST_LICENSE_1_0.txt": {
+    "url": "https://www.boost.org/LICENSE_1_0.txt",
+    "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+  },
+  "notices/supplement/FreeType/FTL.TXT": {
+    "url": "https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/FTL.TXT",
+    "sha256": "5a5ee54c5001bbad1cdc1a57cc3dd4c42199b2da09d39c7ee41fab002d02967f"
+  },
+  "notices/supplement/CPython/mpdecimal-notice.txt": {
+    "url": "https://raw.githubusercontent.com/python/cpython/v3.11.9/Modules/_decimal/libmpdec/mpdecimal.h",
+    "sha256": "b07528d8b1dbf1e2d2741052996f0876e23342ce2d30d0effa39c5457716c25a",
+    "excerpt": "leading comment"
+  },
+  "notices/supplement/Intel/ippicv_win/EULA.txt": {
+    "url": "https://raw.githubusercontent.com/opencv/opencv_3rdparty/4fe81acdb1688d5f2a3fa6f34b1c28793e706f0b/ippicv/ippicv_2026.1.0_win_intel64_20260922_general.zip",
+    "member": "ippicv_win/EULA.rtf",
+    "sha256": "a786965c9053c8d0b64a05d09d765dcf2fc72e33c8bb538d6095baf8ccc27322",
+    "archive_sha256": "b3821238b07bd25f33cba7c2756557a90bb7f20584c406003881a480b7a31be4",
+    "source_member_sha256": "37f11c79f36fb5e1b00aca31c1234a7435c2929d83e181ee802a349ca8571749",
+    "representation": "Complete visible text of upstream RTF, exported as UTF-8 without document metadata."
+  }
+}

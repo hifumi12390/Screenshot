@@ -1,0 +1,27 @@
+# User data and live acceptance output (retain locally)
+/settings.txt
+/Captures/
+/Evidence/
+/Clipboard-*-run-*/
+/core-test-*/
+/editor-ui-test-*/
+*.jsonl
+*.partial
+
+# Build and distribution artifacts
+*.exe
+*.dll
+*.pdb
+*.zip
+*.zip.pending
+/bin/
+/obj/
+/dist/
+
+# Python cache and local IDE state
+__pycache__/
+*.py[cod]
+/.vs/
+*.user
+*.suo
+/ocr-runtime/

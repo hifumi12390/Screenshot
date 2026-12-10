@@ -1,0 +1,627 @@
+{
+  "python": {
+    "url": "https://www.python.org/ftp/python/3.11.9/python-3.11.9-embed-amd64.zip",
+    "sha256": "009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b"
+  },
+  "packages": [
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "MPL-2.0",
+      "wheel": "certifi-2026.11.20-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+      "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
+          "sha256": "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/certifi/python-certifi",
+        "Source": "https://github.com/certifi/python-certifi"
+      },
+      "matched_files": 11,
+      "changed": [
+        "certifi-2026.11.20.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "MIT",
+      "wheel": "charset_normalizer-3.5.2-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/e8/fc/fdf8cf52ff21cd5bf158f20978991cf985325842f74283eb6df26c8a39d8/charset_normalizer-3.5.2-cp311-cp311-win_amd64.whl",
+      "sha256": "87e50a3e7cb90af586b6c5faf23e302a970415ac73bd7bd90a515a04b427ef96",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/33/1c/f41d4e74c28ab327ff3acd36053f7ea506c55872d7a90b0fa71aa3ab0c89/charset_normalizer-3.5.2.tar.gz",
+          "sha256": "39de2a259fc954455c57274dc94c79d5842774e1247a016aff30bc0efed0f4ef"
+        }
+      ],
+      "projects": {
+        "Changelog": "https://github.com/jawah/charset_normalizer/blob/master/CHANGELOG.md",
+        "Code": "https://github.com/jawah/charset_normalizer",
+        "Documentation": "https://charset-normalizer.readthedocs.io/",
+        "Issue tracker": "https://github.com/jawah/charset_normalizer/issues"
+      },
+      "matched_files": 20,
+      "changed": [
+        "charset_normalizer-3.5.2.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "tags": [
+        "py2-none-any",
+        "py3-none-any"
+      ],
+      "license": "",
+      "wheel": "colorama-0.4.6-py2.py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz",
+          "sha256": "08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/tartley/colorama"
+      },
+      "matched_files": 16,
+      "changed": [
+        "colorama-0.4.6.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "colorlog",
+      "version": "6.12.0",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "MIT License",
+      "wheel": "colorlog-6.12.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/d4/19/0b6647bf5e331521e55d2b63bfbdc210bd9cd605189273f03614a05f702d/colorlog-6.12.0-py3-none-any.whl",
+      "sha256": "30d392604e9110045a2c2aeefc27d7a017abbab63f3a8aee594eac0801df784e",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/8c/55/ba79756cb90c8d69d599d57785398ac87bba7b19c80e87f4e8a562197c93/colorlog-6.12.0.tar.gz",
+          "sha256": "2a7924c1dadf18b22a0eb8b06d1c7b01d5341707ec1641eb6fcc4fde0c3e8e5f"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/borntyping/python-colorlog"
+      },
+      "matched_files": 9,
+      "changed": [
+        "colorlog-6.12.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "flatbuffers",
+      "version": "25.12.19",
+      "tags": [
+        "py2-none-any",
+        "py3-none-any"
+      ],
+      "license": "Apache 2.0",
+      "wheel": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+      "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+      "sources": [],
+      "projects": {
+        "Documentation": "https://google.github.io/flatbuffers/",
+        "Homepage": "https://google.github.io/flatbuffers/",
+        "Source": "https://github.com/google/flatbuffers"
+      },
+      "matched_files": 13,
+      "changed": [
+        "flatbuffers-25.12.19.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "BSD-3-Clause",
+      "wheel": "idna-3.20-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz",
+          "sha256": "a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44"
+        }
+      ],
+      "projects": {
+        "Changelog": "https://github.com/kjd/idna/blob/master/HISTORY.md",
+        "Issue tracker": "https://github.com/kjd/idna/issues",
+        "Source": "https://github.com/kjd/idna"
+      },
+      "matched_files": 15,
+      "changed": [
+        "idna-3.20.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "BSD",
+      "wheel": "mpmath-1.3.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl",
+      "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/e0/47/dd32fa426cc72114383ac549964eecb20ecfd886d1e5ccf5340b55b02f57/mpmath-1.3.0.tar.gz",
+          "sha256": "7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f"
+        }
+      ],
+      "projects": {
+        "Documentation": "http://mpmath.org/doc/current/",
+        "Homepage": "http://mpmath.org/",
+        "Source": "https://github.com/fredrik-johansson/mpmath",
+        "Tracker": "https://github.com/fredrik-johansson/mpmath/issues"
+      },
+      "matched_files": 91,
+      "changed": [
+        "mpmath-1.3.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "wheel": "numpy-2.4.6-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl",
+      "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/d0/ad/fed0499ce6a338d2a03ebae59cd15093910c8875328855781952abf6c2fe/numpy-2.4.6.tar.gz",
+          "sha256": "f3a3570c4a2a16746ac2c31a7c7c7b0c186b95ce902e33db6f28094ed7387dda"
+        }
+      ],
+      "projects": {
+        "documentation": "https://numpy.org/doc/",
+        "download": "https://pypi.org/project/numpy/#files",
+        "homepage": "https://numpy.org",
+        "release notes": "https://numpy.org/doc/stable/release",
+        "source": "https://github.com/numpy/numpy",
+        "tracker": "https://github.com/numpy/numpy/issues"
+      },
+      "matched_files": 1060,
+      "changed": [
+        "numpy-2.4.6.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "omegaconf",
+      "version": "2.4.0",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "",
+      "wheel": "omegaconf-2.4.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/4f/bd/0d9f8247b0819385213d09564eda5c52d3673313c2414d51f72883ec24cd/omegaconf-2.4.0-py3-none-any.whl",
+      "sha256": "f141a664c777582405e3cc6e0545ecc79429e79f844995b1a6e71c35946a025c",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/cc/10/1cabf3188a4d9684a06568c7fd76f9536eede625733c8399cf1f5337b83e/omegaconf-2.4.0.tar.gz",
+          "sha256": "7e219a70bea371da250285b9c01c7db027bc421722799c2cc4ff14bc4a2a753b"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/hydra-ecosystem/omegaconf"
+      },
+      "matched_files": 93,
+      "changed": [
+        "omegaconf-2.4.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.24.4",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "MIT License",
+      "wheel": "onnxruntime-1.24.4-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/dd/59/8febe015f391aa1757fa5ba82c759ea4b6c14ef970132efb5e316665ba61/onnxruntime-1.24.4-cp311-cp311-win_amd64.whl",
+      "sha256": "b43b63eb24a2bc8fc77a09be67587a570967a412cccb837b6245ccb546691153",
+      "sources": [],
+      "projects": {
+        "Download": "https://github.com/microsoft/onnxruntime/tags",
+        "Homepage": "https://onnxruntime.ai"
+      },
+      "matched_files": 320,
+      "changed": [
+        "onnxruntime-1.24.4.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "5.1.0.95",
+      "tags": [
+        "cp37-abi3-win_amd64"
+      ],
+      "license": "Apache 2.0",
+      "wheel": "opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/26/d1/a52c8d8e1cecf86725930170dfba1c7c1f59674ac8f131e96583aa41433d/opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+      "sha256": "2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/6b/51/33b8c7255f3bdd920d6238aa478faf1e2136d5a51f17d826c13902ca7195/opencv_python_headless-5.1.0.95.tar.gz",
+          "sha256": "9002add14b121b9a0d64dcaff48e5cac69a7987efcf2847f7db075c2d3b9633b"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/opencv/opencv-python"
+      },
+      "matched_files": 47,
+      "changed": [
+        "opencv_python_headless-5.1.0.95.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "wheel": "packaging-26.3-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz",
+          "sha256": "94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79"
+        }
+      ],
+      "projects": {
+        "Documentation": "https://packaging.pypa.io/",
+        "Source": "https://github.com/pypa/packaging"
+      },
+      "matched_files": 28,
+      "changed": [
+        "packaging-26.3.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "MIT-CMU",
+      "wheel": "pillow-13.0.0-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/7d/f6/6e2d96413e4c9dbec12ea584d9e646d602877d4cce3ea669099f959deac6/pillow-13.0.0-cp311-cp311-win_amd64.whl",
+      "sha256": "d7710eb676e9bb68965cb045be0d333b4c0d7f9dfbaa7fbf121385b1588683d3",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/ce/a4/9cc30690a394a8305e8be4c9036aa16d0dfddadd09079860b582f562496d/pillow-13.0.0.tar.gz",
+          "sha256": "cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510"
+        }
+      ],
+      "projects": {
+        "Changelog": "https://github.com/python-pillow/Pillow/releases",
+        "Documentation": "https://pillow.readthedocs.io",
+        "Funding": "https://tidelift.com/lifter/search/pypi/pillow",
+        "Homepage": "https://python-pillow.org",
+        "Mastodon": "https://fosstodon.org/@pillow",
+        "Release notes": "https://pillow.readthedocs.io/en/stable/releasenotes/index.html",
+        "Security": "https://pillow.readthedocs.io/en/stable/handbook/security.html",
+        "Source": "https://github.com/python-pillow/Pillow"
+      },
+      "matched_files": 119,
+      "changed": [
+        "pillow-13.0.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2",
+      "tags": [
+        "cp310-abi3-win_amd64"
+      ],
+      "license": "3-Clause BSD License",
+      "wheel": "protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/8a/55/b77bda4e5e5f5971fb51b07663694690e9afdb9402136c16a522bd621cad/protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+      "sha256": "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/d9/89/5b8517baa72f84a67b8a307ba953c91057af618bf40bf676f3c03551f8f0/protobuf-7.36.2.tar.gz",
+          "sha256": "497d0463ff3316681da6c0b9e8d06cb465d61abce00b613ab42226175644d1bb"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://developers.google.com/protocol-buffers/"
+      },
+      "matched_files": 62,
+      "changed": [
+        "protobuf-7.36.2.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "pyclipper",
+      "version": "1.4.0",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "MIT",
+      "wheel": "pyclipper-1.4.0-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/3a/76/4901de2919198bb2bd3d989f86d4a1dff363962425bb2d63e24e6c990042/pyclipper-1.4.0-cp311-cp311-win_amd64.whl",
+      "sha256": "e9b973467d9c5fa9bc30bb6ac95f9f4d7c3d9fc25f6cf2d1cc972088e5955c01",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/f6/21/3c06205bb407e1f79b73b7b4dfb3950bd9537c4f625a68ab5cc41177f5bc/pyclipper-1.4.0.tar.gz",
+          "sha256": "9882bd889f27da78add4dd6f881d25697efc740bf840274e749988d25496c8e1"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/fonttools/pyclipper"
+      },
+      "matched_files": 7,
+      "changed": [
+        "pyclipper-1.4.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "MIT",
+      "wheel": "pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+      "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/76/b8/c0b780928e2fb1c87e9e375818c6f121da2398b071012d1747be300b83f4/pyyaml-6.0.4.tar.gz",
+          "sha256": "e24bf71af8a432d7808fabff134d38dfe16d3cbb41f2873bb4b1e42422de0a1a"
+        }
+      ],
+      "projects": {
+        "Bug Tracker": "https://github.com/yaml/pyyaml/issues",
+        "CI": "https://github.com/yaml/pyyaml/actions",
+        "Documentation": "https://pyyaml.org/wiki/PyYAMLDocumentation",
+        "Download": "https://pypi.org/project/PyYAML/",
+        "Homepage": "https://pyyaml.org/",
+        "Mailing lists": "http://lists.sourceforge.net/lists/listinfo/yaml-core",
+        "Source Code": "https://github.com/yaml/pyyaml"
+      },
+      "matched_files": 23,
+      "changed": [
+        "pyyaml-6.0.4.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "rapidocr",
+      "version": "3.10.0",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "Apache-2.0",
+      "wheel": "rapidocr-3.10.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/59/07/203065283bba0c5e9c10af3602dc25ab3e59ee54dc2d1d22c8faeabf5ed8/rapidocr-3.10.0-py3-none-any.whl",
+      "sha256": "2fc34e26cd0f48514804a94f8832283039c7334076bff60768b1fed9ad068050",
+      "sources": [],
+      "projects": {
+        "Changelog": "https://github.com/RapidAI/RapidOCR/releases",
+        "Documentation": "https://rapidai.github.io/RapidOCRDocs"
+      },
+      "matched_files": 99,
+      "changed": [
+        "rapidocr-3.10.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "Apache-2.0",
+      "wheel": "requests-2.34.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+      "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz",
+          "sha256": "f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed"
+        }
+      ],
+      "projects": {
+        "Documentation": "https://requests.readthedocs.io",
+        "Source": "https://github.com/psf/requests"
+      },
+      "matched_files": 25,
+      "changed": [
+        "requests-2.34.2.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "shapely",
+      "version": "2.2.0",
+      "tags": [
+        "cp311-cp311-win_amd64"
+      ],
+      "license": "BSD-3-Clause",
+      "wheel": "shapely-2.2.0-cp311-cp311-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/1f/bc/1b4246004806869c1d420c0a53e97244c9b538a7175e10f5e30012bbeab7/shapely-2.2.0-cp311-cp311-win_amd64.whl",
+      "sha256": "806d399418b23eee7241736d572ad1e0b784782f9241d7c8e2cfceb00787831d",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/f3/ab/924b6e202f796d270a3041a230151f7908db5ea48c74effe6f8023e9bd05/shapely-2.2.0.tar.gz",
+          "sha256": "e8865e553d874a1ec4a032057ea81fca9def37b188cd8fb550af3b3480b3f88c"
+        }
+      ],
+      "projects": {
+        "Documentation": "https://shapely.readthedocs.io/",
+        "Repository": "https://github.com/shapely/shapely"
+      },
+      "matched_files": 154,
+      "changed": [
+        "shapely-2.2.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "tags": [
+        "py2-none-any",
+        "py3-none-any"
+      ],
+      "license": "MIT",
+      "wheel": "six-1.17.0-py2.py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+      "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz",
+          "sha256": "ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://github.com/benjaminp/six"
+      },
+      "matched_files": 5,
+      "changed": [
+        "six-1.17.0.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "BSD",
+      "wheel": "sympy-1.14.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
+      "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/83/d3/803453b36afefb7c2bb238361cd4ae6125a569b4db67cd9e79846ba2d68c/sympy-1.14.0.tar.gz",
+          "sha256": "d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517"
+        }
+      ],
+      "projects": {
+        "Homepage": "https://sympy.org",
+        "Source": "https://github.com/sympy/sympy"
+      },
+      "matched_files": 1568,
+      "changed": [
+        "sympy-1.14.0.dist-info/RECORD"
+      ],
+      "missing": [
+        "sympy-1.14.0.data/data/share/man/man1/isympy.1"
+      ]
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "MPL-2.0 AND MIT",
+      "wheel": "tqdm-4.70.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl",
+      "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/0d/ea/b2a5bd54b28a324dae8211928b2d730b6547500342c7e6c6dea08bd0a485/tqdm-4.70.1.tar.gz",
+          "sha256": "cefd0eca11b2a37a3aee776544d4f4ae913f02688135b5556b8788dfa474afc4"
+        }
+      ],
+      "projects": {
+        "changelog": "https://tqdm.github.io/releases",
+        "homepage": "https://tqdm.github.io",
+        "repository": "https://github.com/tqdm/tqdm",
+        "wiki": "https://github.com/tqdm/tqdm/wiki"
+      },
+      "matched_files": 38,
+      "changed": [
+        "tqdm-4.70.1.dist-info/RECORD"
+      ],
+      "missing": []
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "tags": [
+        "py3-none-any"
+      ],
+      "license": "MIT",
+      "wheel": "urllib3-2.8.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+      "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+      "sources": [
+        {
+          "url": "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz",
+          "sha256": "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
+        }
+      ],
+      "projects": {
+        "Changelog": "https://github.com/urllib3/urllib3/blob/main/CHANGES.rst",
+        "Code": "https://github.com/urllib3/urllib3",
+        "Documentation": "https://urllib3.readthedocs.io",
+        "Issue tracker": "https://github.com/urllib3/urllib3/issues",
+        "Security policy": "https://urllib3.readthedocs.io/en/latest/security.html"
+      },
+      "matched_files": 41,
+      "changed": [
+        "urllib3-2.8.0.dist-info/RECORD"
+      ],
+      "missing": []
+    }
+  ],
+  "models": {
+    "models/ch_PP-OCRv5_det_mobile.onnx": {
+      "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+      "registry": "site/rapidocr/default_models.yaml",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx"
+    },
+    "models/ch_PP-OCRv5_rec_mobile.onnx": {
+      "sha256": "5825fc7ebf84ae7a412be049820b4d86d77620f204a041697b0494669b1742c5",
+      "registry": "site/rapidocr/default_models.yaml",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/ch_PP-OCRv5_rec_mobile.onnx"
+    }
+  }
+}
