@@ -4,6 +4,12 @@ Screenshotは、Windows 11向けのスクリーンショットアプリです。
 
 **[最新版をダウンロード](https://github.com/hifumi12390/Screenshot/releases/latest)**
 
+![Screenshotの編集画面。地図にペン、蛍光ペン、四角形、矢印で注釈を加えている。](docs/images/screenshot-editor.png)
+*ペンや図形で画像に注釈を追加。*
+
+![ScreenshotのOCR画面。見本の予定表を読み取り、画像の上で「Paper sketching」の文字を選択している。](docs/images/screenshot-ocr.png)
+*画像内の文字を読み取り、必要な部分を選択。*
+
 ## インストール
 
 動作環境は **Windows 11（x64）** です。[Microsoft Visual C++ 再頒布可能パッケージ（x64）](https://aka.ms/vs/17/release/vc_redist.x64.exe) のバージョン 14.44.35229.0 以降（v14）が必要です。入っていない場合は、先にMicrosoft公式版をインストールしてください。
