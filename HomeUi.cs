@@ -48,7 +48,7 @@ internal sealed partial class Home {
   bar.Controls.AddRange(new Control[]{leading,preview.EditorTools,trailing});
   bar.Layout+=(s,e)=>PlaceBar();bar.Paint+=(s,e)=>{if(theme!=null)using(var p=new Pen(theme.Stroke))e.Graphics.DrawLine(p,0,bar.Height-1,bar.Width,bar.Height-1);};
   Controls.Add(preview);Controls.Add(blank);Controls.Add(status);Controls.Add(bar);
-  settingsView=new SettingsPane(prefs,Persist,()=>SetSettings(false),captures,OpenCaptureFolder){Dock=DockStyle.Fill,Visible=false};Controls.Add(settingsView);settingsView.BringToFront();
+  settingsView=new SettingsPane(prefs,Persist,()=>SetSettings(false),captures,OpenCaptureFolder,BeginInstallerUpdate){Dock=DockStyle.Fill,Visible=false};Controls.Add(settingsView);settingsView.BringToFront();
   status.TextChanged+=(s,e)=>status.Visible=!showingSettings&&status.Text.Length!=0;
   if(warning!=null)status.Text=warning;
   ShowBody();ThemeNow();UpdateMenus();

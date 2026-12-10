@@ -4,17 +4,18 @@ using System.Drawing.Drawing2D;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using System.Threading;
+using System.Threading.Tasks;
 
 internal sealed class SettingsPane : UserControl {
  readonly Action back;
  readonly Panel header, scroll, content;
  readonly FluentButton backButton;
- readonly Label title, preferenceNotice, captureHeading, appearanceHeading, widthLabel, colorLabel, folderTitle;
+ readonly Label title, preferenceNotice, captureHeading, appearanceHeading, widthLabel, colorLabel, folderTitle, folderPath, updateHeading;
  readonly Row[] rows;
- readonly Row saveRow, borderRow;
+ readonly Row saveRow, borderRow, updateRow;
  readonly ComboBox themeChoice;
- readonly LinkLabel folderPath;
- readonly Button openFolderButton, colorButton;
+ readonly Button openFolderButton, changeFolderButton, colorButton, updateButton;
  readonly NumericUpDown borderWidth;
  readonly Panel colorSwatch;
  readonly ToolTip tips=new ToolTip();
@@ -23,16 +24,21 @@ internal sealed class SettingsPane : UserControl {
  readonly Action refreshValues;
  readonly Toggle hdrToggle;
  readonly Font titleFont, headingFont;
+ readonly Func<AppUpdates.Package,bool> installUpdate;
+ AppUpdates.Release availableUpdate;
+ CancellationTokenSource updateCancellation;
+ static bool downloadInProgress;
  float scale=1f;
  bool arranging;
  bool darkScroll;
  [DllImport("uxtheme.dll", CharSet=CharSet.Unicode)] static extern int SetWindowTheme(IntPtr handle,string app,string subId);
 
- internal SettingsPane(Prefs prefs, Action changed, Action back, string defaultCaptureFolder=null, Action<string> openFolder=null) {
+ internal SettingsPane(Prefs prefs, Action changed, Action back, string defaultCaptureFolder=null, Action<string> openFolder=null, Func<AppUpdates.Package,bool> installUpdate=null) {
   if(prefs==null)throw new ArgumentNullException("prefs");
   if(changed==null)throw new ArgumentNullException("changed");
   if(back==null)throw new ArgumentNullException("back");
   this.back=back;
+  this.installUpdate=installUpdate;
   preferences=prefs;
   Dock=DockStyle.Fill; AutoScaleMode=AutoScaleMode.None; TabStop=false; AccessibleName="設定";
   Font=SystemFonts.MessageBoxFont;
@@ -49,6 +55,7 @@ internal sealed class SettingsPane : UserControl {
   title.TextAlign=ContentAlignment.MiddleLeft;
   captureHeading=MakeLabel("領域の切り取り",headingFont);
   appearanceHeading=MakeLabel("外観",headingFont);
+  updateHeading=MakeLabel("アップデート",headingFont);
 
   header.Controls.AddRange(new Control[]{backButton,title,preferenceNotice});
 
@@ -63,14 +70,15 @@ internal sealed class SettingsPane : UserControl {
   string captureFolder=String.IsNullOrEmpty(defaultCaptureFolder)?Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Captures"):defaultCaptureFolder;
   currentFolder=()=>String.IsNullOrEmpty(prefs.SaveFolder)?captureFolder:prefs.SaveFolder;
   folderTitle=MakeLabel("スクリーンショットの保存先",null);
-  folderPath=new LinkLabel{AccessibleName="スクリーンショットの保存先を変更",AutoEllipsis=true,UseMnemonic=false,TabIndex=0};
+  folderPath=MakeLabel("",null);folderPath.AutoEllipsis=true;
+  changeFolderButton=MakeAction("保存先を変更",0);
   openFolderButton=MakeAction("フォルダーを開く",1);
   openFolderButton.AccessibleName="保存先フォルダーを開く";
   openFolderButton.Enabled=openFolder!=null;
   tips.SetToolTip(openFolderButton,"保存先フォルダーを開く");
-  FitFolderPath(Int32.MaxValue);
-  folderPath.LinkClicked+=(s,e)=>{
-   using(var dialog=new FolderBrowserDialog{Description="スクリーンショットの保存先を選択してください。",SelectedPath=String.IsNullOrEmpty(prefs.SaveFolder)?captureFolder:"",ShowNewFolderButton=false}) {
+  FitFolderPath();
+  changeFolderButton.Click+=(s,e)=>{
+   using(var dialog=new FolderBrowserDialog{Description="スクリーンショットの保存先を選択してください。",SelectedPath=Directory.Exists(currentFolder())?currentFolder():Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),ShowNewFolderButton=true}) {
     if(dialog.ShowDialog(this)!=DialogResult.OK||String.IsNullOrEmpty(dialog.SelectedPath))return;
     string selected;
     try{selected=CaptureCore.ExistingCaptureFolder(dialog.SelectedPath);}
@@ -78,14 +86,12 @@ internal sealed class SettingsPane : UserControl {
      if(!(ex is IOException||ex is UnauthorizedAccessException||ex is ArgumentException||ex is System.Security.SecurityException))throw;
      MessageBox.Show(this,"この保存先は選択できません: "+ex.Message,"保存先フォルダー",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
     }
-    string folder=String.Equals(selected,captureFolder,StringComparison.OrdinalIgnoreCase)?String.Empty:selected;
-    if(String.Equals(prefs.SaveFolder??String.Empty,folder,StringComparison.OrdinalIgnoreCase))return;
-    prefs.SaveFolder=folder;FitFolderPath(folderPath.Width);changed();
+    if(ApplySaveFolder(prefs,captureFolder,selected)){FitFolderPath();changed();}
    }
   };
   openFolderButton.Click+=(s,e)=>{if(openFolder!=null)openFolder(currentFolder());};
-  saveRow.Details.Controls.AddRange(new Control[]{folderTitle,folderPath,openFolderButton});
-  saveRow.Expanded=prefs.AutoSave;
+  saveRow.Details.Controls.AddRange(new Control[]{folderTitle,folderPath,changeFolderButton,openFolderButton});
+  saveRow.Expanded=true;
 
   borderRow=new Row(border.AccessibleName,"",border,5,"境界の幅と色");
   widthLabel=MakeLabel("幅 (px)",null);
@@ -132,6 +138,9 @@ internal sealed class SettingsPane : UserControl {
    TextRenderer.DrawText(e.Graphics,themeChoice.GetItemText(themeChoice.Items[e.Index]),themeChoice.Font,e.Bounds,e.ForeColor,TextFormatFlags.Left|TextFormatFlags.VerticalCenter|TextFormatFlags.EndEllipsis|TextFormatFlags.NoPrefix);
    e.DrawFocusRectangle();
   };
+  updateButton=MakeAction("アップデートを確認",0);
+  updateRow=new Row("現在のバージョン: "+AppUpdates.CurrentLabel,"",updateButton,10);
+  updateButton.Click+=UpdateClicked;
   rows=new[]{
    new Row("自動的に変更にコピー","スクリーンショットの編集内容はクリップボードに自動的にコピーされます",copyEdits,1),
    saveRow,
@@ -139,10 +148,10 @@ internal sealed class SettingsPane : UserControl {
    new Row(multiple.AccessibleName,"別のウィンドウで新しいスクリーンショットを開く",multiple,4),
    borderRow,
    new Row(hdrToggle.AccessibleName,"HDR モニターで撮影したスクリーンショットの色を調整します",hdrToggle,6),
-   new Row(themeChoice.AccessibleName,"",themeChoice,8)
+   new Row(themeChoice.AccessibleName,"",themeChoice,8),updateRow
   };
-  captureHeading.TabIndex=0;appearanceHeading.TabIndex=7;
-  content.Controls.AddRange(new Control[]{captureHeading,appearanceHeading});
+  captureHeading.TabIndex=0;appearanceHeading.TabIndex=7;updateHeading.TabIndex=9;
+  content.Controls.AddRange(new Control[]{captureHeading,appearanceHeading,updateHeading});
   content.Controls.AddRange(rows);
   foreach(var row in rows)if(row.Expand!=null) {
    EventHandler expand=(s,e)=>{row.Expanded=!row.Expanded;Arrange();};
@@ -159,11 +168,64 @@ internal sealed class SettingsPane : UserControl {
   refreshValues=()=>{
    save.Checked=prefs.AutoSave;copyEdits.Checked=prefs.AutoCopyEdits;confirmClose.Checked=prefs.ConfirmClose;
    multiple.Checked=prefs.MultipleWindows;border.Checked=prefs.Border;SyncHdrToggle();
-   borderWidth.Value=prefs.BorderWidth;themeChoice.SelectedIndex=(int)prefs.Theme;showColor();FitFolderPath(folderPath.Width);
+   borderWidth.Value=prefs.BorderWidth;themeChoice.SelectedIndex=(int)prefs.Theme;showColor();FitFolderPath();
   };
   prefs.PreferencesChanged+=refreshValues;
   prefs.HdrCorrectionChanged+=SyncHdrToggle;
   prefs.SettingsNoticeChanged+=SyncSettingsNotice;
+ }
+ internal static bool ApplySaveFolder(Prefs prefs,string fallback,string selected){
+  string folder=String.Equals(selected,fallback,StringComparison.OrdinalIgnoreCase)?String.Empty:selected;
+  if(String.Equals(prefs.SaveFolder??String.Empty,folder,StringComparison.OrdinalIgnoreCase))return false;
+  prefs.SaveFolder=folder;return true;
+ }
+ void UpdateStatus(string text){
+  if(IsDisposed||Disposing)return;updateRow.Description.Text=text;updateButton.AccessibleDescription=text;Arrange();
+ }
+ async void UpdateClicked(object sender,EventArgs e){
+  if(updateCancellation!=null)return;
+  var selected=availableUpdate;
+  if(selected!=null&&(installUpdate==null||!AppUpdates.IsInstalledCopy())){
+   try{System.Diagnostics.Process.Start(AppUpdates.ReleasePage);}catch(System.ComponentModel.Win32Exception){UpdateStatus("配布ページを開けませんでした。");}return;
+  }
+  if(selected!=null&&downloadInProgress){UpdateStatus("別のウィンドウで更新を準備しています。");return;}
+  var cancellation=new CancellationTokenSource();updateCancellation=cancellation;
+  if(selected!=null)downloadInProgress=true;
+  updateButton.Enabled=false;
+  try{
+   if(selected==null){
+    UpdateStatus("最新版を確認しています…");
+    availableUpdate=await Task.Run(()=>AppUpdates.Check(cancellation.Token));
+    if(IsDisposed||Disposing)return;
+    if(availableUpdate==null)UpdateStatus("最新版を使用しています。");
+    else{
+     bool installed=installUpdate!=null&&AppUpdates.IsInstalledCopy();
+     UpdateStatus("バージョン "+availableUpdate.Version.ToString(3)+" を利用できます。");
+     updateButton.Text=installed?"ダウンロードして更新":"配布ページを開く";
+    }
+   }else{
+    UpdateStatus("更新をダウンロードしています…");
+    int last=-1;
+    var progress=new Progress<int>(percent=>{if(Object.ReferenceEquals(updateCancellation,cancellation))UpdateStatus("更新をダウンロードしています… "+percent+"%");});
+    using(var package=await Task.Run(()=>AppUpdates.Download(selected,cancellation.Token,bytes=>{
+     int percent=(int)(100*bytes/selected.Size);if(percent!=last){last=percent;((IProgress<int>)progress).Report(percent);}
+    }))){
+     if(IsDisposed||Disposing)return;
+     UpdateStatus("ダウンロードが完了しました。");
+     if(!installUpdate(package))UpdateStatus("更新は開始されませんでした。");
+    }
+   }
+  }catch(Exception ex){
+   if(!cancellation.IsCancellationRequested){
+    System.Diagnostics.Trace.TraceWarning("Screenshot update: {0}",ex.GetType().Name);
+    UpdateStatus(selected==null?"最新版を確認できませんでした。時間をおいて再試行してください。":"更新を準備できませんでした。時間をおいて再試行してください。");
+    availableUpdate=null;if(!IsDisposed&&!Disposing)updateButton.Text="アップデートを確認";
+   }
+  }finally{
+   if(selected!=null)downloadInProgress=false;
+   updateCancellation=null;cancellation.Dispose();
+   if(!IsDisposed&&!Disposing)updateButton.Enabled=true;
+  }
  }
  void SyncHdrToggle(){hdrToggle.Checked=preferences.HdrCorrection;}
  void SyncSettingsNotice(){
@@ -180,7 +242,7 @@ internal sealed class SettingsPane : UserControl {
   Color muted=highContrast?text:theme.Muted;
   Color stroke=highContrast?text:theme.Stroke;
   BackColor=scroll.BackColor=content.BackColor=header.BackColor=surface;
-  ForeColor=title.ForeColor=preferenceNotice.ForeColor=captureHeading.ForeColor=appearanceHeading.ForeColor=folderTitle.ForeColor=text;
+  ForeColor=title.ForeColor=preferenceNotice.ForeColor=captureHeading.ForeColor=appearanceHeading.ForeColor=updateHeading.ForeColor=folderTitle.ForeColor=text;
   backButton.Theme=theme;
   backButton.Invalidate();
   foreach(var row in rows) {
@@ -202,8 +264,7 @@ internal sealed class SettingsPane : UserControl {
   }
   folderPath.BackColor=saveRow.BackColor;borderWidth.BackColor=surface;
   folderPath.ForeColor=muted;borderWidth.ForeColor=widthLabel.ForeColor=colorLabel.ForeColor=text;
-  folderPath.LinkColor=folderPath.VisitedLinkColor=highContrast?SystemColors.HotTrack:theme.Accent;folderPath.ActiveLinkColor=text;
-  foreach(var button in new[]{openFolderButton,colorButton}) {
+  foreach(var button in new[]{openFolderButton,changeFolderButton,updateButton,colorButton}) {
    button.BackColor=surface;button.ForeColor=text;
    button.FlatAppearance.BorderColor=stroke;
    button.FlatAppearance.MouseOverBackColor=highContrast?SystemColors.Control:theme.Hover;
@@ -229,6 +290,7 @@ internal sealed class SettingsPane : UserControl {
   return base.ProcessCmdKey(ref msg,keyData);
  }
  protected override void Dispose(bool disposing) {
+  if(disposing&&updateCancellation!=null)updateCancellation.Cancel();
   if(disposing&&preferences!=null){preferences.PreferencesChanged-=refreshValues;preferences.HdrCorrectionChanged-=SyncHdrToggle;preferences.SettingsNoticeChanged-=SyncSettingsNotice;}
   base.Dispose(disposing);
   if(disposing){tips.Dispose();if(titleFont!=null)titleFont.Dispose();if(headingFont!=null)headingFont.Dispose();}
@@ -281,16 +343,16 @@ internal sealed class SettingsPane : UserControl {
   y+=Px(29);
   for(int i=0;i<rows.Length;i++) {
    var row=rows[i];
-   Label heading=row.Input==themeChoice?appearanceHeading:null;
+   Label heading=row.Input==themeChoice?appearanceHeading:row==updateRow?updateHeading:null;
    if(heading!=null) {
     y+=Px(12);
     heading.SetBounds(inset,y,rowWidth,Px(24));
     y+=Px(30);
    }
    bool isTheme=row.Input==themeChoice;
-   int pad=Math.Min(Px(17),rowWidth/4),gap=Px(10),controlWidth=Px(isTheme?156:74);
+   int pad=Math.Min(Px(17),rowWidth/4),gap=Px(10),controlWidth=Px(isTheme||row==updateRow?156:74);
    int room=Math.Max(1,rowWidth-2*pad);
-   int arrowWidth=isTheme?0:Math.Min(Px(40),room/3);
+   int arrowWidth=row.Expand==null?0:Math.Min(Px(40),room/3);
    bool stack=room<controlWidth+arrowWidth+gap+Px(isTheme?135:94);
    int textWidth=stack?room:Math.Max(1,room-controlWidth-arrowWidth-gap);
    int titleHeight=Math.Max(Px(20),TextHeight(row.Title,textWidth)),descHeight=row.Description.Text.Length==0?0:TextHeight(row.Description,textWidth);
@@ -315,25 +377,21 @@ internal sealed class SettingsPane : UserControl {
   return y+Px(12);
  }
 
- void FitFolderPath(int width){
-  string exact=currentFolder(),path=exact;
-  for(int chars=exact.Length-1;chars>=0&&TextRenderer.MeasureText(path+" 変更",folderPath.Font).Width>width;chars--)
-   path=exact.Substring(0,chars/2)+"…"+exact.Substring(exact.Length-(chars-chars/2));
+ void FitFolderPath(){
+  string exact=currentFolder();folderPath.Text=exact;
   if(tips.GetToolTip(folderPath)!=exact)tips.SetToolTip(folderPath,exact);
-  string label=path+" 変更";if(folderPath.Text==label)return;
-  folderPath.Text=label;folderPath.Links.Clear();folderPath.Links.Add(path.Length+1,2);
  }
  int PlaceDetails(Row row,int room) {
   int pad=Px(9),gap=Px(6),actionHeight=Math.Max(Px(27),Font.Height+Px(8));
   int fieldWidth=Math.Min(Px(80),Math.Max(1,(room-gap)/2));
   if(row==saveRow) {
-   int left=Px(16), buttonWidth=Px(108), x=Math.Max(left,room-Px(56)-buttonWidth), available=Math.Max(1,x-left-gap);
-   bool stack=available<Px(150);
-   folderTitle.SetBounds(left,Px(12),stack?Math.Max(1,room-left):available,Px(20));
-   folderPath.SetBounds(left,Px(32),stack?Math.Max(1,room-left):available,Px(18));
-   FitFolderPath(folderPath.Width);
-   openFolderButton.SetBounds(stack?left:x,stack?Px(54):Px(16),buttonWidth,Px(32));
-   return Px(stack?96:63);
+   int buttonWidth=Math.Min(room,Px(124)), y=Px(54);
+   bool wrap=room<buttonWidth*2+gap;
+   folderTitle.SetBounds(0,Px(10),room,Px(20));
+   folderPath.SetBounds(0,Px(32),room,Px(18));
+   changeFolderButton.SetBounds(0,y,buttonWidth,Px(30));
+   openFolderButton.SetBounds(wrap?0:buttonWidth+gap,wrap?y+Px(36):y,buttonWidth,Px(30));
+   return Px(wrap?130:94);
   }
   int numberHeight=borderWidth.PreferredHeight;
   int colorY=pad+actionHeight+gap;

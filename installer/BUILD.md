@@ -20,3 +20,5 @@ py -3.11 -B installer/build.py --candidate --exe $exe --exe-sha256 $hash --openc
 ```
 
 The MSI is written to `bin/release-installer/`. See the [runtime packaging notes](SYSTEM-CRT.md) for the shipped components and their notices.
+
+For in-app updates, publish the stable release as `vMAJOR.MINOR.PATCH` with one uploaded `Screenshot-MAJOR.MINOR.PATCH-x64.msi` asset. The updater uses the GitHub release asset’s SHA-256 and byte count to verify the package before opening Windows Installer.

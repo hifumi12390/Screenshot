@@ -71,7 +71,7 @@ internal sealed partial class Home:Form {
 #if !CAPTURE_WORKFLOW_TEST
  HdrCapture.Output[] captureLayout;
 #endif
- bool pendingOcr, dirty;
+ bool pendingOcr, dirty, closingForUpdate;
  readonly bool managedLifetime;
  readonly Func<bool> confirmDiscard;
  readonly Func<IWin32Window,string,string> chooseSave;
@@ -256,7 +256,22 @@ internal sealed partial class Home:Form {
  bool SeparateWindow{get{return prefs.MultipleWindows&&preview.HasImage;}}
  string OriginalFolder{get{return String.IsNullOrWhiteSpace(prefs.SaveFolder)?captures:prefs.SaveFolder;}}
  bool ConfirmDiscard(){return !dirty||!prefs.ConfirmClose||confirmDiscard();}
- protected override void OnFormClosing(FormClosingEventArgs e){if(e.CloseReason==CloseReason.UserClosing&&!ConfirmDiscard())e.Cancel=true;base.OnFormClosing(e);}
+ bool BeginInstallerUpdate(AppUpdates.Package package){
+  if(!managedLifetime||!AppUpdates.IsInstalledCopy())return false;
+  var forms=Application.OpenForms.OfType<Home>().Where(f=>f.managedLifetime).ToArray();
+  if(forms.Any(f=>f.busy||f.captureLease!=null||f.timer.Enabled)){
+   MessageBox.Show(this,"撮影を完了するか取り消してから、更新してください。",App.Name,MessageBoxButtons.OK,MessageBoxIcon.Information);return false;
+  }
+  string message="Screenshotを閉じてインストーラーを開きます。設定と保存画像はそのまま使えます。";
+  if(forms.Any(f=>f.dirty))message+="\n\n未保存の編集内容があります。残したい場合は「いいえ」を選び、画像を保存してから更新してください。";
+  if(MessageBox.Show(this,message,App.Name,MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return false;
+  var current=Application.OpenForms.OfType<Home>().Where(f=>f.managedLifetime).ToArray();
+  if(!forms.SequenceEqual(current)||current.Any(f=>f.busy||f.captureLease!=null||f.timer.Enabled))return false;
+  AppUpdates.StartInstaller(package.Path);package.Keep();
+  foreach(var window in current){window.closingForUpdate=true;window.Close();}
+  return true;
+ }
+ protected override void OnFormClosing(FormClosingEventArgs e){if(!closingForUpdate&&e.CloseReason==CloseReason.UserClosing&&!ConfirmDiscard())e.Cancel=true;base.OnFormClosing(e);}
  protected override void OnFormClosed(FormClosedEventArgs e){ReleaseCapture(captureLease);if(recent==this)recent=null;base.OnFormClosed(e);if(managedLifetime&&!Application.OpenForms.OfType<Home>().Any(f=>f!=this&&f.managedLifetime))Application.ExitThread();}
  void AddBorder(Bitmap image,Rectangle area,Point[] polygon){
   int width=Math.Min(prefs.BorderWidth,Math.Min(image.Width,image.Height));if(width<1)return;

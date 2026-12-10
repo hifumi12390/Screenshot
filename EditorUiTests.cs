@@ -13,6 +13,7 @@ internal static class EditorUiTests {
    catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}return;
   }
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+  if(args.Length==1&&args[0]=="settings"){try{CheckHdrSetting();}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
   if(args.Length==2&&args[0]=="palette-state"){try{CheckPaletteState(args[1]);}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
   if(args.Length==1){CheckRotationRegression(args[0]);return;}
   using(var editor=new EditorPane(delegate(string s){})) using(var source=new Bitmap(300,200)) {
@@ -177,14 +178,35 @@ internal static class EditorUiTests {
   Need(option.Checked==expected,"test setting actually toggled: "+label);
  }
  static void CheckHdrSetting(){
-  var p=new Prefs();int changes=0;
+  var p=new Prefs();int changes=0;string opened=null;
   using(var host=new Form{ClientSize=new Size(712,650)})
   using(var second=new Form{ClientSize=new Size(712,650)})
-  using(var pane=new SettingsPane(p,()=>changes++,()=>{}))
+  using(var pane=new SettingsPane(p,()=>changes++,()=>{},Path.GetTempPath(),folder=>opened=folder))
   using(var peer=new SettingsPane(p,()=>changes++,()=>{})){
    host.Controls.Add(pane);host.Show();Application.DoEvents();
    second.Controls.Add(peer);
    var controls=Children(pane).ToArray();
+   var changeFolder=controls.OfType<Button>().Single(b=>b.Text=="保存先を変更");
+   var openFolder=controls.OfType<Button>().Single(b=>b.Text=="フォルダーを開く");
+   var checkUpdate=controls.OfType<Button>().Single(b=>b.Text=="アップデートを確認");
+   Need(changeFolder.Visible&&openFolder.Visible&&!p.AutoSave&&checkUpdate.Visible&&controls.OfType<Label>().Any(l=>l.Text=="現在のバージョン: "+AppUpdates.CurrentLabel),"save path is reachable with autosave off and update UI shows the version");
+   openFolder.PerformClick();Need(opened==Path.GetTempPath(),"open default folder");
+   string target=Path.Combine(Path.GetTempPath(),"Screenshot sample captures");
+   Need(SettingsPane.ApplySaveFolder(p,Path.GetTempPath(),target)&&!SettingsPane.ApplySaveFolder(p,Path.GetTempPath(),target),"set save folder exactly once");
+   openFolder.PerformClick();Need(opened==target,"open custom folder without modifying the real desktop");
+   Need(SettingsPane.ApplySaveFolder(p,Path.GetTempPath(),Path.GetTempPath())&&p.SaveFolder=="","restore default folder");
+   string sample=Path.Combine(Path.GetTempPath(),"autosave-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(sample);
+   try{
+    string config=Path.Combine(sample,"settings.txt"),custom=Directory.CreateDirectory(Path.Combine(sample,"My captures")).FullName;
+    var fresh=new Prefs{AutoSave=true};
+    Need(SettingsPane.ApplySaveFolder(fresh,sample,CaptureCore.ExistingCaptureFolder(custom)),"accept local folder");
+    fresh.Save(config);
+    var loaded=Prefs.Read(config);
+    using(var image=new Bitmap(20,20)){
+     string saved=CaptureCore.SavePng(image,loaded.SaveFolder);
+     Need(loaded.AutoSave&&Path.GetDirectoryName(saved)==custom&&File.Exists(saved),"reload persisted settings and save into the chosen folder");
+    }
+   }finally{Directory.Delete(sample,true);}
    var toggle=controls.OfType<CheckBox>().SingleOrDefault(c=>c.AccessibleName=="HDR スクリーンショットのカラー コレクトレーター");
    Need(toggle!=null&&!toggle.Checked,"reference HDR row must be present and initially Off");
    var border=controls.OfType<CheckBox>().Single(c=>c.AccessibleName=="各スクリーンショットに境界を追加");

@@ -9,7 +9,7 @@ try {
  $c=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
  $flags=@('/nologo','/codepage:65001','/warnaserror','/optimize+','/platform:x64')
  $wpf=Join-Path (Split-Path $c) 'WPF'
- $imageRefs=@('/reference:System.Xaml.dll',"/reference:$(Join-Path $wpf 'WindowsBase.dll')","/reference:$(Join-Path $wpf 'PresentationCore.dll')")
+ $imageRefs=@('/reference:System.Xaml.dll','/reference:System.Web.Extensions.dll',"/reference:$(Join-Path $wpf 'WindowsBase.dll')","/reference:$(Join-Path $wpf 'PresentationCore.dll')")
  $appIcons=@('/win32icon:assets\Screenshot.ico','/resource:assets\Screenshot.ico,Screenshot.ico')
  & $c @flags /target:exe "/out:$out\GeometryTests.exe" GeometryTests.cs Selection.cs
  if($LASTEXITCODE){exit $LASTEXITCODE}; & "$out\GeometryTests.exe"
@@ -26,7 +26,7 @@ try {
  & $c @flags /target:exe "/out:$out\EditorTests.exe" EditorTests.cs EditorDocument.cs EmojiGlyphs.cs
  if($LASTEXITCODE){exit $LASTEXITCODE}; & "$out\EditorTests.exe"
  if($LASTEXITCODE){exit $LASTEXITCODE}
- $appSources=@('App.cs','CaptureHotkeys.cs','HomeUi.cs','FluentUi.cs','SettingsPane.cs','Selection.cs','Core.cs','Clip.cs','EditorPane.cs','EditorDocument.cs','EmojiGlyphs.cs','ShapePalette.cs','LocalOcr.cs','PaddleOcr.cs','PaintBridge.cs','ShareBridge.cs','HdrCapture.cs')
+ $appSources=@('App.cs','AppUpdates.cs','CaptureHotkeys.cs','HomeUi.cs','FluentUi.cs','SettingsPane.cs','Selection.cs','Core.cs','Clip.cs','EditorPane.cs','EditorDocument.cs','EmojiGlyphs.cs','ShapePalette.cs','LocalOcr.cs','PaddleOcr.cs','PaintBridge.cs','ShareBridge.cs','HdrCapture.cs')
  & $c @flags @imageRefs @appIcons /target:exe /main:EditorUiTests /win32manifest:app.manifest "/out:$out\EditorUiTests.exe" EditorUiTests.cs @appSources
  if($LASTEXITCODE){exit $LASTEXITCODE}
  & $c @flags @imageRefs @appIcons /target:exe /main:EditorSafetyTests /win32manifest:app.manifest "/out:$out\EditorSafetyTests.exe" EditorSafetyTests.cs @appSources
@@ -46,6 +46,9 @@ try {
   & "$out\HdrCaptureTests.exe" | Out-Host
   if($LASTEXITCODE){exit $LASTEXITCODE}
  }
+ & $c @flags @imageRefs /target:exe "/out:$out\UpdateTests.exe" UpdateTests.cs AppUpdates.cs Core.cs installer\ReleaseVersion.cs
+ if($LASTEXITCODE){exit $LASTEXITCODE}; & "$out\UpdateTests.exe"
+ if($LASTEXITCODE){exit $LASTEXITCODE}
  . (Join-Path $PSScriptRoot 'ocr-test-build.ps1')
  Build-OcrTest $c "$out\OcrTests.exe"
  & $c @flags @imageRefs @appIcons /target:winexe /win32manifest:app.manifest "/out:$out\Screenshot.exe" installer\ReleaseVersion.cs @appSources
