@@ -47,7 +47,7 @@ if __name__ == '__main__':
     bad = [n for n in names if n.endswith('.dll') and n.startswith(('msvcp','msvcr','vcruntime','concrt','ucrtbase','api-ms-win-crt'))]
     assert not bad, f'App-local Microsoft CRT files in package: {bad}'
     conditions = list(rows(db, 'SELECT `Condition`,`Description` FROM `LaunchCondition`'))
-    checks = {'CRT_CXX': 'msvcp140.dll', 'CRT_CXX1': 'msvcp140_1.dll', 'CRT_VC': 'vcruntime140.dll', 'CRT_VC1': 'vcruntime140_1.dll'}
+    checks = {'CRT_CXX': 'msvcp140.dll', 'CRT_CXX1': 'msvcp140_1.dll', 'CRT_VC': 'vcruntime140.dll', 'CRT_VC1': 'vcruntime140_1.dll', 'CRT_CONCRT': 'concrt140.dll'}
     searches = dict(rows(db, 'SELECT `Property`,`Signature_` FROM `AppSearch`'))
     signatures = {sig: (name, version) for sig, name, version in rows(db, 'SELECT `Signature`,`FileName`,`MinVersion` FROM `Signature`')}
     locators = list(rows(db, 'SELECT `Signature_`,`Path`,`Depth` FROM `DrLocator`'))
@@ -55,8 +55,11 @@ if __name__ == '__main__':
         rows(db, 'SELECT `Signature_`,`Root`,`Key`,`Name`,`Type` FROM `RegLocator`'))
     for prop, dll in checks.items():
         assert signatures[searches[prop]] == (dll, '14.44.35229.0') and [searches[prop], '[System64Folder]', '0'] in locators
-    assert any(c == '(Installed AND REMOVE="ALL") OR (CRT_INSTALLED="#1" AND CRT_CXX AND CRT_CXX1 AND CRT_VC AND CRT_VC1)' and 'https://aka.ms/' in message for c, message in conditions)
-    print('PASS: no packaged CRT DLLs; four x64 DLL/version checks and the x64 registration gate present.')
+    assert any(c == '(Installed AND REMOVE="ALL") OR (CRT_INSTALLED="#1" AND CRT_CXX AND CRT_CXX1 AND CRT_VC AND CRT_VC1 AND CRT_CONCRT)' and 'https://aka.ms/' in message for c, message in conditions)
+    assert 'ocr-runtime/site/cv2/cv2.pyd' in paths
+    assert 'third-party/opencv-md/OpenCV-LICENSE' in paths
+    assert not any('ffmpeg' in name for name in names)
+    print('PASS: no packaged CRT or FFmpeg DLLs; five x64 DLL/version checks and the x64 registration gate present.')
     check_user_data(paths)
     print(f'PASS: {len(paths)} MSI target paths checked; no user-data files.')
     assert list(rows(db, "SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'")) == [['1.0.3']]

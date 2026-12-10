@@ -31,7 +31,7 @@ The result is `bin/build/Screenshot.exe`. The build runs regression tests and th
 
 ### Full offline MSI
 
-The MSI builder uses 64-bit CPython 3.11 with `msilib`. `prepare_runtime.py` downloads the pinned upstream inputs into `bin/ocr-downloads`, verifies their SHA-256 values and creates `bin/release-ocr/ocr-runtime/` without running the downloaded programs. It refuses to overwrite an existing release staging tree. The portable runtime is separate and is not used by the MSI builder. See the [OCR audit and notices](third-party/ocr/README.md) and [system runtime notes](SYSTEM-CRT.md). Do not package an installed copy or local user data.
+The MSI builder uses 64-bit CPython 3.11 with `msilib`. `prepare_runtime.py` downloads the pinned upstream inputs into `bin/ocr-downloads`, verifies their SHA-256 values and creates `bin/release-ocr/ocr-runtime/` without running the downloaded programs. It refuses to overwrite an existing release staging tree. The portable runtime is separate and is not used by the MSI builder. The upstream audit is a reference; the current MSI swaps the OpenCV extension for the [reviewed dynamic-CRT build](opencv-md/README.md). The builder requires that binary as a separate input and checks its digest. See the [OCR audit and notices](third-party/ocr/README.md) and [system runtime notes](SYSTEM-CRT.md). Do not package an installed copy or local user data.
 
 In a clean checkout with an already verified app build:
 
@@ -40,7 +40,8 @@ $exe = (Resolve-Path .\bin\build\Screenshot.exe).Path
 $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
 py -3.11 -B installer/test_release_guards.py
 py -3.11 -B installer/prepare_runtime.py
-py -3.11 -B installer/build.py --candidate --exe $exe --exe-sha256 $hash
+# Set $opencv to the reviewed cv2.pyd from the dynamic-CRT build.
+py -3.11 -B installer/build.py --candidate --exe $exe --exe-sha256 $hash --opencv $opencv
 $msi = '.\bin\release-installer\Screenshot-1.0.3-x64.msi'
 py -3.11 -B installer/test_crt_package.py $msi
 py -3.11 -B installer/test_app_icon.py $exe $msi

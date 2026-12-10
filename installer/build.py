@@ -15,6 +15,9 @@ ROOT = Path(os.path.abspath(__file__)).parent.parent
 FAMILY = uuid.UUID('a618c9e3-0635-47fe-a2bf-ce8831b2ce59')
 VERSION = '1.0.3'
 WORKER = '08d569663fbdb02f0d474f8a420c7e2742a3eee786a6385b5a17df859213f067'
+OPENCV_MD = 'd883316721eee3d565f188806f4b09b0608dac6d5220ab7f75f8dc99ecd7270b'
+OPENCV_NOTICES = ('README.md', 'OpenCV-LICENSE', 'zlib-LICENSE', 'libpng-LICENSE',
+                  'libjpeg-turbo-LICENSE.md', 'README.ijg')
 
 
 
@@ -103,7 +106,7 @@ def stage_notices(source, target):
     return files
 
 
-def build(notices, dest, work, exe_path, exe_sha256):
+def build(notices, dest, work, exe_path, exe_sha256, opencv_path):
     # Only read and package the private snapshot after checking the whole packet.
     packet = work/'notices'
     notices_files = stage_notices(notices, packet)
@@ -128,6 +131,14 @@ def build(notices, dest, work, exe_path, exe_sha256):
     if actual != approved:
         raise ValueError('Runtime subset does not match the reviewed distribution manifest')
     system_crt.prepare(files, work)
+    # Replace only the verified upstream OpenCV extension; leave its Python wrapper
+    # and other runtime inputs untouched. Never bundle the host CRT or upstream FFmpeg.
+    cv_path = Path('ocr-runtime/site/cv2/cv2.pyd')
+    patched_cv = work/'cv2-md.pyd'
+    shutil.copyfile(guard(opencv_path), patched_cv)
+    if cv_path not in files or hashfile(patched_cv) != OPENCV_MD:
+        raise ValueError('OpenCV extension differs from the reviewed dynamic-CRT release build')
+    files[cv_path] = patched_cv
     # Preserve the upstream audit and supply a separate exact installed-byte manifest.
     verified = {p.relative_to('ocr-runtime').as_posix(): hashfile(src) for p, src in files.items() if p.parts[0] == 'ocr-runtime'}
     if set(verified) != set(approved) - system_crt.EXCLUDE:
@@ -140,6 +151,8 @@ def build(notices, dest, work, exe_path, exe_sha256):
 
     for p in notices_files:
         files[Path('third-party')/p.relative_to(notices)] = p
+    for name in OPENCV_NOTICES:
+        files[Path('third-party/opencv-md')/name] = guard(ROOT/'installer/opencv-md'/name)
     terms = guard(ROOT/'installer'/TERMS).read_text(encoding='ascii')
     term_file = work/TERMS
     term_file.write_text(terms, encoding='ascii', newline='\n')
@@ -161,14 +174,14 @@ def build(notices, dest, work, exe_path, exe_sha256):
     min_version = '14.44.35229.0'
     add('RegLocator',[('CrtRegistration',2,r'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64','Installed',18)])
     checks = [('CRT_INSTALLED','CrtRegistration')]
-    for key, name in [('CRT_CXX','msvcp140.dll'),('CRT_CXX1','msvcp140_1.dll'),('CRT_VC','vcruntime140.dll'),('CRT_VC1','vcruntime140_1.dll')]:
+    for key, name in [('CRT_CXX','msvcp140.dll'),('CRT_CXX1','msvcp140_1.dll'),('CRT_VC','vcruntime140.dll'),('CRT_VC1','vcruntime140_1.dll'),('CRT_CONCRT','concrt140.dll')]:
         sig = key+'File'
         add('Signature',[(sig,name,min_version,None,None,None,None,None,None)])
         add('DrLocator',[(sig,None,'[System64Folder]',0)])
         checks.append((key,sig))
     add('AppSearch',checks)
     add('LaunchCondition', [('NOT ALLUSERS','Install for the current user only.'), ('NOT NEWER','A newer version is already installed.'), ('VersionNT64','64-bit Windows is required.'),
-        ('(Installed AND REMOVE="ALL") OR (CRT_INSTALLED="#1" AND CRT_CXX AND CRT_CXX1 AND CRT_VC AND CRT_VC1)',
+        ('(Installed AND REMOVE="ALL") OR (CRT_INSTALLED="#1" AND CRT_CXX AND CRT_CXX1 AND CRT_VC AND CRT_VC1 AND CRT_CONCRT)',
          'Install or repair Microsoft Visual C++ 2015-2022 Redistributable (x64), version '+min_version+' or newer, then run Screenshot Setup again: https://aka.ms/vs/17/release/vc_redist.x64.exe')])
     execute = {'FindRelatedProducts','LaunchConditions','CostInitialize','FileCost','CostFinalize','InstallValidate','InstallInitialize','ProcessComponents','UnpublishFeatures','RemoveShortcuts','RemoveFiles','InstallFiles','CreateShortcuts','RegisterUser','RegisterProduct','PublishFeatures','PublishProduct','InstallFinalize'}
     # Costing sees the old files, but RemoveExistingProducts later removes them.
@@ -219,6 +232,7 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--exe', type=Path, required=True, help='Verified Screenshot.exe from build.ps1')
     ap.add_argument('--exe-sha256', required=True, help='SHA-256 of the verified executable')
+    ap.add_argument('--opencv', type=Path, required=True, help='Reviewed OpenCV extension from the dynamic-CRT build')
     ap.add_argument('--notices', type=Path, default=ROOT/'installer/third-party')
     ap.add_argument('--candidate', action='store_true', help='Write to the dedicated test area instead of dist/release')
     args = ap.parse_args()
@@ -226,4 +240,4 @@ if __name__ == '__main__':
     out = area if args.candidate else guard(ROOT/'dist/release'); out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=area) as scratch:
         build(guard(args.notices.absolute()), out/f'Screenshot-{VERSION}-x64.msi', Path(scratch),
-              guard(args.exe.absolute()), args.exe_sha256.lower())
+              guard(args.exe.absolute()), args.exe_sha256.lower(), guard(args.opencv.absolute()))
