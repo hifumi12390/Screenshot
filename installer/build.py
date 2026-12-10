@@ -80,10 +80,9 @@ def add_consent(add, text):
                          ('MicrosoftCode', 'Cancel', 'EndDialog', 'Exit', '1', 1)])
 
 
-# Exact 91-file v1.0.1 packet (MSI bytes; Git checkout with normalized EOLs).
+# Exact 91-file OCR notice and source packet, with LF checkout text.
 PACKET_DIGESTS = {
-    '5d7e2976a115bf32e2e307bd2a5121e6c9158eb532f79245386d9aab1c5620c4',
-    '3b4794ff9dd0f4468fa936c485fa291c3958675e366a00134a9e7120cd97bead',
+    '4e1c6425c0b1eda85b9ef74f6824283b41cf9749bb619262ce7e3ec5f8d14d75',
 }
 
 
