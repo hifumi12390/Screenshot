@@ -13,6 +13,9 @@ internal static class EditorUiTests {
    catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}return;
   }
   Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+  if(args.Length==3&&args[0]=="folder-dialog"){
+   try{CheckNativeFolderDialog(args[1],args[2]);}catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}return;
+  }
   if(args.Length==1&&args[0]=="settings"){try{CheckHdrSetting();}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
   if(args.Length==2&&args[0]=="palette-state"){try{CheckPaletteState(args[1]);}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
   if(args.Length==1){CheckRotationRegression(args[0]);return;}
@@ -176,6 +179,61 @@ internal static class EditorUiTests {
   var option=Children(home).OfType<CheckBox>().Single(c=>c.AccessibleName==label);
   typeof(CheckBox).GetMethod("OnClick",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(option,new object[]{EventArgs.Empty});
   Need(option.Checked==expected,"test setting actually toggled: "+label);
+ }
+ delegate bool VisitDialog(IntPtr hwnd,IntPtr data);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool EnumThreadWindows(uint id,VisitDialog visit,IntPtr data);
+ [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+ [System.Runtime.InteropServices.DllImport("user32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd,System.Text.StringBuilder text,int capacity);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr hwnd,uint command);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetDlgItem(IntPtr hwnd,int id);
+ [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd,uint message,IntPtr wParam,IntPtr lParam);
+ static void CheckNativeFolderDialog(string initial,string second){
+  initial=Path.GetFullPath(initial);second=Path.GetFullPath(second);
+  Need(Directory.Exists(initial)&&Directory.Exists(second)&&initial!=second,"two existing fixture folders");
+  string missing=Path.Combine(initial,"not-created","nested");
+  Need(NativeFolderDialog.ExistingInitialFolder(missing)==initial&&!Directory.Exists(missing),"missing initial leaf falls back without creating it");
+  Func<NativeFolderDialog.IFileDialog,string> location=d=>{
+   NativeFolderDialog.IShellItem item=null;
+   try{d.GetFolder(out item);return NativeFolderDialog.FileSystemPath(item);}
+   finally{NativeFolderDialog.Release(item);}
+  };
+  using(var owner=new Form()){
+   owner.Show();
+   for(int pass=0;pass<2;pass++){
+    string expected=pass==0?initial:second;
+    var d=NativeFolderDialog.Create(expected);
+    try{
+     uint flags;d.GetOptions(out flags);Need((flags&0x860)==0x860,"native filesystem folder picker options");
+     int step=0;Exception problem=null;
+     using(var timer=new System.Windows.Forms.Timer{Interval=500}){
+      timer.Tick+=(s,e)=>{
+       try{
+        IntPtr dialog=IntPtr.Zero;
+        EnumThreadWindows(GetCurrentThreadId(),(window,param)=>{
+         var title=new System.Text.StringBuilder(160);GetWindowText(window,title,title.Capacity);
+         if(GetWindow(window,4)==owner.Handle&&title.ToString()=="スクリーンショットの保存先を選択"){dialog=window;return false;}return true;
+        },IntPtr.Zero);
+        Need(dialog!=IntPtr.Zero,"native folder dialog belongs to the test owner");
+        if(step==0){
+         Need(String.Equals(location(d),expected,StringComparison.OrdinalIgnoreCase),"dialog opens the actual current folder");
+         Console.WriteLine("PASS native dialog opens in the current folder");
+         if(pass==0){timer.Stop();Need(PostMessage(dialog,0x10,IntPtr.Zero,IntPtr.Zero),"native cancel command");return;}
+        }
+        if(step++>0)throw new InvalidOperationException("Native folder button did not accept the selection");
+        IntPtr button=GetDlgItem(dialog,1);
+        Need(button!=IntPtr.Zero&&PostMessage(dialog,0x111,(IntPtr)1,button),"activate the native folder selection button");
+       }catch(Exception ex){problem=ex;timer.Stop();owner.BeginInvoke(new Action(()=>d.Close(NativeFolderDialog.Cancelled)));}
+      };
+      Console.WriteLine("Showing native folder dialog, pass "+pass);
+      timer.Start();int result=d.Show(owner.Handle);timer.Stop();
+      if(problem!=null)throw problem;
+      string picked=NativeFolderDialog.Result(d,result);
+      Need(pass==0?picked==null:String.Equals(second,picked,StringComparison.OrdinalIgnoreCase),"cancel and confirmed folder results");
+     }
+    }finally{NativeFolderDialog.Release(d);}
+   }
+  }
+  Console.WriteLine("PASS native Explorer folder dialog starts on either drive, cancels and returns a selected folder");
  }
  static void CheckHdrSetting(){
   var p=new Prefs();int changes=0;string opened=null;

@@ -118,7 +118,7 @@ internal sealed partial class Home {
  }
  void OpenImage(){
   if(!ConfirmDiscard())return;
-  using(var d=new OpenFileDialog{Title="画像ファイルを開く",Filter="画像 (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp",CheckFileExists=true,RestoreDirectory=true})
+  using(var d=new OpenFileDialog{AutoUpgradeEnabled=true,Title="画像ファイルを開く",Filter="画像 (*.png;*.jpg;*.jpeg;*.gif;*.bmp)|*.png;*.jpg;*.jpeg;*.gif;*.bmp",CheckFileExists=true,RestoreDirectory=true})
    if(d.ShowDialog(this)==DialogResult.OK)try{LoadImageFile(d.FileName);}catch(Exception ex){status.Text="画像を開けません: "+ex.Message;}
  }
  void OpenCaptureFolder(string path){try{path=CaptureCore.PrepareCaptureFolder(path);System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo{FileName=path,UseShellExecute=true});}catch(Exception ex){MessageBox.Show(this,"保存先を開けません: "+ex.Message,App.Name);}}

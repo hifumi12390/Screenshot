@@ -78,16 +78,17 @@ internal sealed class SettingsPane : UserControl {
   tips.SetToolTip(openFolderButton,"保存先フォルダーを開く");
   FitFolderPath();
   changeFolderButton.Click+=(s,e)=>{
-   using(var dialog=new FolderBrowserDialog{Description="スクリーンショットの保存先を選択してください。",SelectedPath=Directory.Exists(currentFolder())?currentFolder():Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),ShowNewFolderButton=true}) {
-    if(dialog.ShowDialog(this)!=DialogResult.OK||String.IsNullOrEmpty(dialog.SelectedPath))return;
-    string selected;
-    try{selected=CaptureCore.ExistingCaptureFolder(dialog.SelectedPath);}
-    catch(Exception ex){
-     if(!(ex is IOException||ex is UnauthorizedAccessException||ex is ArgumentException||ex is System.Security.SecurityException))throw;
-     MessageBox.Show(this,"この保存先は選択できません: "+ex.Message,"保存先フォルダー",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
-    }
-    if(ApplySaveFolder(prefs,captureFolder,selected)){FitFolderPath();changed();}
+   string path;
+   try{path=NativeFolderDialog.Pick(Handle,currentFolder());}
+   catch(COMException){MessageBox.Show(this,"フォルダー選択画面を開けませんでした。","保存先フォルダー",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;}
+   if(String.IsNullOrEmpty(path))return;
+   string selected;
+   try{selected=CaptureCore.ExistingCaptureFolder(path);}
+   catch(Exception ex){
+    if(!(ex is IOException||ex is UnauthorizedAccessException||ex is ArgumentException||ex is System.Security.SecurityException))throw;
+    MessageBox.Show(this,"この保存先は選択できません: "+ex.Message,"保存先フォルダー",MessageBoxButtons.OK,MessageBoxIcon.Warning);return;
    }
+   if(ApplySaveFolder(prefs,captureFolder,selected)){FitFolderPath();changed();}
   };
   openFolderButton.Click+=(s,e)=>{if(openFolder!=null)openFolder(currentFolder());};
   saveRow.Details.Controls.AddRange(new Control[]{folderTitle,folderPath,changeFolderButton,openFolderButton});

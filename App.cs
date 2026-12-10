@@ -281,7 +281,7 @@ internal sealed partial class Home:Form {
   }
  }
  static string PickSaveFile(IWin32Window owner,string name){
-  using(var dialog=new SaveFileDialog{Title="名前を付けて保存",Filter="PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg;*.jpeg|GIF (*.gif)|*.gif",DefaultExt="png",FileName=name,AddExtension=true,OverwritePrompt=true,CheckPathExists=true,RestoreDirectory=true})
+  using(var dialog=new SaveFileDialog{AutoUpgradeEnabled=true,Title="名前を付けて保存",Filter="PNG (*.png)|*.png|JPEG (*.jpg)|*.jpg|GIF (*.gif)|*.gif",DefaultExt="png",FileName=name,AddExtension=true,OverwritePrompt=true,CheckPathExists=true,RestoreDirectory=true})
    return dialog.ShowDialog(owner)==DialogResult.OK?dialog.FileName:null;
  }
  void ManualSave(){

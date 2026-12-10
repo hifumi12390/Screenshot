@@ -62,7 +62,7 @@ if __name__ == '__main__':
     print('PASS: no packaged CRT or FFmpeg DLLs; five x64 DLL/version checks and the x64 registration gate present.')
     check_user_data(paths)
     print(f'PASS: {len(paths)} MSI target paths checked; no user-data files.')
-    assert list(rows(db, "SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'")) == [['1.1.0']]
+    assert list(rows(db, "SELECT `Value` FROM `Property` WHERE `Property`='ProductVersion'")) == [['1.1.1']]
     assert list(rows(db, "SELECT `Type`,`Source`,`Target` FROM `CustomAction` WHERE `Action`='CopyManagedUpgradeFiles'")) == [['51', 'REINSTALLMODE', 'amus']]
     for table in ('InstallUISequence', 'InstallExecuteSequence'):
         actions = {name: (int(seq), cond) for name, seq, cond in rows(db, f'SELECT `Action`,`Sequence`,`Condition` FROM `{table}`')}

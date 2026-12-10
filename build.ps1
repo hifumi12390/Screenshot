@@ -26,7 +26,7 @@ try {
  & $c @flags /target:exe "/out:$out\EditorTests.exe" EditorTests.cs EditorDocument.cs EmojiGlyphs.cs
  if($LASTEXITCODE){exit $LASTEXITCODE}; & "$out\EditorTests.exe"
  if($LASTEXITCODE){exit $LASTEXITCODE}
- $appSources=@('App.cs','AppUpdates.cs','CaptureHotkeys.cs','HomeUi.cs','FluentUi.cs','SettingsPane.cs','Selection.cs','Core.cs','Clip.cs','EditorPane.cs','EditorDocument.cs','EmojiGlyphs.cs','ShapePalette.cs','LocalOcr.cs','PaddleOcr.cs','PaintBridge.cs','ShareBridge.cs','HdrCapture.cs')
+ $appSources=@('App.cs','AppUpdates.cs','CaptureHotkeys.cs','HomeUi.cs','FluentUi.cs','SettingsPane.cs','NativeFolderDialog.cs','Selection.cs','Core.cs','Clip.cs','EditorPane.cs','EditorDocument.cs','EmojiGlyphs.cs','ShapePalette.cs','LocalOcr.cs','PaddleOcr.cs','PaintBridge.cs','ShareBridge.cs','HdrCapture.cs')
  & $c @flags @imageRefs @appIcons /target:exe /main:EditorUiTests /win32manifest:app.manifest "/out:$out\EditorUiTests.exe" EditorUiTests.cs @appSources
  if($LASTEXITCODE){exit $LASTEXITCODE}
  & $c @flags @imageRefs @appIcons /target:exe /main:EditorSafetyTests /win32manifest:app.manifest "/out:$out\EditorSafetyTests.exe" EditorSafetyTests.cs @appSources
