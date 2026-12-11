@@ -13,7 +13,7 @@ import system_crt
 
 ROOT = Path(os.path.abspath(__file__)).parent.parent
 FAMILY = uuid.UUID('a618c9e3-0635-47fe-a2bf-ce8831b2ce59')
-VERSION = '1.1.1'
+VERSION = '1.1.2'
 WORKER = '08d569663fbdb02f0d474f8a420c7e2742a3eee786a6385b5a17df859213f067'
 OPENCV_MD = 'd883316721eee3d565f188806f4b09b0608dac6d5220ab7f75f8dc99ecd7270b'
 OPENCV_NOTICES = ('README.md', 'OpenCV-LICENSE', 'zlib-LICENSE', 'libpng-LICENSE',

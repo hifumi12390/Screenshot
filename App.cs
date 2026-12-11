@@ -246,7 +246,7 @@ internal sealed partial class Home:Form {
      try{target.LoadForEditing(next);if(!HeadlessCaptureTest)target.Show();}catch{target.Dispose();throw;}
     }else LoadForEditing(next);
     target.status.Text=area.Width+" × "+area.Height+" px";
-    if(!textOnly&&prefs.AutoCopy)try{imageClipboard(next);result.Add("コピー済み");}catch(Exception e){result.Add("自動コピー失敗: "+e.Message);}
+    if(!textOnly&&prefs.CopyOnCapture)try{imageClipboard(next);result.Add("コピー済み");}catch(Exception e){result.Add("自動コピー失敗: "+e.Message);}
     if(result.Count>0)target.status.Text+="  ·  "+String.Join("  ·  ",result);
     if(textOnly)target.BeginInvoke((Action)target.preview.Scan);
     return target;

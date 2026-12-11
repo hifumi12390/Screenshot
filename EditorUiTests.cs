@@ -17,6 +17,7 @@ internal static class EditorUiTests {
    try{CheckNativeFolderDialog(args[1],args[2]);}catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}return;
   }
   if(args.Length==1&&args[0]=="settings"){try{CheckHdrSetting();}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
+  if(args.Length==1&&args[0]=="capture-copy"){try{CheckCapturePreferences();}catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}return;}
   if(args.Length==2&&args[0]=="palette-state"){try{CheckPaletteState(args[1]);}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
   if(args.Length==1){CheckRotationRegression(args[0]);return;}
   using(var editor=new EditorPane(delegate(string s){})) using(var source=new Bitmap(300,200)) {
@@ -547,30 +548,62 @@ internal static class EditorUiTests {
  static void Need(bool condition,string reason){if(!condition)throw new Exception(reason);}
  static void CheckCapturePreferences(){
   string dir=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"editor-ui-test-"+Guid.NewGuid().ToString("N"));
-  var prefs=new Prefs{AutoSave=true,AutoCopy=false,AutoCopyEdits=true,ConfirmClose=true,MultipleWindows=false,SaveFolder=Path.Combine(dir,"originals"),Border=true,BorderWidth=6,BorderArgb=Color.Lime.ToArgb()};
+  Directory.CreateDirectory(dir);
+  try{
+  string config=Path.Combine(dir,"settings.txt");
+  // Exact v1.1.1 flags when a user enabled auto-copy through the UI.
+  File.WriteAllText(config,"AutoCopy=False\nAutoCopyEdits=True\n");
+  var prefs=Prefs.Read(config);
+  prefs.AutoSave=true;prefs.ConfirmClose=true;prefs.SaveFolder=Path.Combine(dir,"originals");
+  prefs.Border=true;prefs.BorderWidth=6;prefs.BorderArgb=Color.Lime.ToArgb();
   int copies=0,prompts=0;Color copied=Color.Empty;bool discard=false;
-  using(var home=new Home(b=>{copies++;copied=b.GetPixel(3,40);},t=>{},dir,prefs,false,()=>{prompts++;return discard;}))
+  using(var home=new Home(b=>{copies++;copied=b.GetPixel(3,40);},t=>{},dir,prefs,false,()=>{prompts++;return discard;},settingsPath:config))
   using(var image=new Bitmap(100,80))using(var second=new Bitmap(116,82)){
    using(var g=Graphics.FromImage(image))g.Clear(Color.White);
    home.Show();Need(home.AcceptCapture(image,new Rectangle(0,0,100,80),null,false)==home,"single window mode");
-   Need(copies==0,"edit auto-copy must not copy initial capture");
+   Need(copies==1&&copied.ToArgb()==Color.Lime.ToArgb(),"v1.1.1 UI auto-copy ON must copy the initial capture (with configured border)");
    string original=Directory.GetFiles(prefs.SaveFolder,"*.png").Single();
    using(var raw=new Bitmap(original))Need(raw.GetPixel(3,40).ToArgb()==Color.White.ToArgb(),"original capture saved before border");
    var pane=Children(home).OfType<EditorPane>().Single();using(var preview=pane.Export())Need(preview.GetPixel(3,40).ToArgb()==Color.Lime.ToArgb(),"configured border color and thickness");
    pane.Document.Add(EditKind.Pen,new[]{new Point(2,40),new Point(14,40)},Color.Red,4);
-   Need(pane.HandleKey(Keys.Control|Keys.Z)&&copies==1&&copied.ToArgb()==Color.Lime.ToArgb(),"undo copies rendered result only when edit-copy on");
-   Need(pane.HandleKey(Keys.Control|Keys.Y)&&copies==2&&copied.ToArgb()==Color.Red.ToArgb(),"redo copies latest edit");
+   Need(pane.HandleKey(Keys.Control|Keys.Z)&&copies==2&&copied.ToArgb()==Color.Lime.ToArgb(),"undo copies rendered result when auto-copy is on");
+   Need(pane.HandleKey(Keys.Control|Keys.Y)&&copies==3&&copied.ToArgb()==Color.Red.ToArgb(),"redo copies latest edit");
    home.Close();Need(home.Visible&&prompts==1,"close confirmation can keep edited window open");
    prefs.MultipleWindows=true;prefs.AutoSave=false;prefs.AutoCopy=true;prefs.AutoCopyEdits=false;
    using(var child=home.AcceptCapture(second,new Rectangle(0,0,116,82),null,false)){
-    Need(child!=home&&child.Visible&&home.Visible&&copies==3,"separate capture window and legacy initial copy");
+    Need(child!=home&&child.Visible&&home.Visible&&copies==4,"separate capture window and legacy initial copy");
+    var childPane=Children(child).OfType<EditorPane>().Single();
+    childPane.Document.Add(EditKind.Pen,new[]{new Point(2,40),new Point(14,40)},Color.Red,4);
+    Need(childPane.HandleKey(Keys.Control|Keys.Z)&&copies==4,"legacy capture-only setting still does not copy edits");
     using(var edited=pane.Export())Need(edited.GetPixel(3,40).ToArgb()==Color.Red.ToArgb(),"previous document stays editable");
+    prefs.ConfirmClose=false;child.Close();prefs.ConfirmClose=true;
+   }
+   var toggle=Children(home).OfType<CheckBox>().Single(c=>c.AccessibleName=="クリップボードに自動コピー");
+   prefs.Save(config);
+   prefs.PersistSession(config);
+   Need(toggle.Checked,"legacy capture-only setting is shown as on");
+   var click=typeof(CheckBox).GetMethod("OnClick",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+   click.Invoke(toggle,new object[]{EventArgs.Empty});
+   var off=Prefs.Read(config);
+   Need(!toggle.Checked&&!off.AutoCopy&&!off.AutoCopyEdits,"UI off persists both copy paths disabled");
+   using(var child=home.AcceptCapture(second,new Rectangle(0,0,116,82),null,false)){
+    Need(child!=home&&copies==4,"auto-copy off leaves clipboard untouched on capture");
+    FindButton(Children(child),"コピー").PerformClick();
+    Need(copies==5,"manual copy still works when auto-copy is off");
+    child.Close();
+   }
+   click.Invoke(toggle,new object[]{EventArgs.Empty});
+   var on=Prefs.Read(config);
+   Need(toggle.Checked&&on.AutoCopyEdits,"UI on persists the combined setting");
+   using(var child=home.AcceptCapture(second,new Rectangle(0,0,116,82),null,false)){
+    Need(child!=home&&copies==6,"enabling in settings copies the very next capture");
     child.Close();
    }
    using(var raw=new Bitmap(original))Need(raw.GetPixel(3,40).ToArgb()==Color.White.ToArgb(),"edits must not overwrite original");
    discard=true;home.Close();Need(prompts==2&&!home.Visible,"accepted close discards only that document");
   }
-  Console.WriteLine("PASS distinct capture and edited copy, original PNG, configurable border, multi-window and close confirmation");
+  }finally{Directory.Delete(dir,true);}
+  Console.WriteLine("PASS auto-copy from v1.1.1 settings, edits, legacy capture-only, settings toggle persistence, manual copy, original PNG and multi-window");
  }
  static void CheckMainForm(){
   string text=null;Bitmap copied=null;
@@ -596,14 +629,12 @@ internal static class EditorUiTests {
     ((ToolStripMenuItem)submenu.Items[1]).PerformClick();submenu.Close();Application.DoEvents();
     var settings=controls.OfType<SettingsPane>().Single();Need(settings.Visible&&!newButton.Visible,"settings replaces the home contents");
     var settingControls=Children(settings).ToArray();
-    Need(settingControls.OfType<Label>().Any(c=>c.Text=="自動的に変更にコピー"),"reference label on edited-image copy");
-    Need(!settingControls.OfType<CheckBox>().Any(c=>c.AccessibleName=="キャプチャをクリップボードにコピー"),"no non-reference capture setting in UI");
+    Need(settingControls.OfType<CheckBox>().Count(c=>c.AccessibleName=="クリップボードに自動コピー")==1&&settingControls.OfType<Label>().Any(c=>c.Text=="撮影直後と編集後の画像を自動でコピーします。"),"one switch describes both auto-copy events");
     var open=FindButton(settingControls,"フォルダーを開く");
-    var folder=settingControls.OfType<LinkLabel>().Single();
-    var expand=settingControls.OfType<Button>().Single(c=>c.AccessibleName!=null&&c.AccessibleName.StartsWith("保存先フォルダーを",StringComparison.Ordinal)&&c!=open);
+    var folder=FindButton(settingControls,"保存先を変更");
+    var expand=settingControls.OfType<Button>().Single(c=>c.AccessibleName!=null&&c.AccessibleName.StartsWith("保存先フォルダーを",StringComparison.Ordinal)&&c!=open&&c!=folder);
     bool initiallyVisible=open.Visible;expand.PerformClick();Application.DoEvents();
-    Need(open.Visible!=initiallyVisible&&folder.Visible==open.Visible,"save folder link and open button expand together");
-    Need(folder.Links.Count==1&&folder.Text.Substring(folder.Links[0].Start,folder.Links[0].Length)=="変更","only the inline change text is a link");
+    Need(open.Visible!=initiallyVisible&&folder.Visible==open.Visible,"save folder actions expand together");
     FindButton(Children(settings),"戻る").PerformClick();Application.DoEvents();
     Need(!settings.Visible&&newButton.Visible,"back returns to initial state");
     home.LoadForEditing(bitmap);Application.DoEvents();

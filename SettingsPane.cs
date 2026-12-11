@@ -60,7 +60,14 @@ internal sealed class SettingsPane : UserControl {
   header.Controls.AddRange(new Control[]{backButton,title,preferenceNotice});
 
   var save=MakeSwitch("元のスクリーンショットを自動的に保存する",prefs.AutoSave,value=>{if(prefs.AutoSave!=value){prefs.AutoSave=value;changed();}});
-  var copyEdits=MakeSwitch("変更をクリップボードに自動的にコピーする",prefs.AutoCopyEdits,value=>{if(prefs.AutoCopyEdits!=value){prefs.AutoCopyEdits=value;changed();}});
+  var autoCopy=MakeSwitch("クリップボードに自動コピー",prefs.CopyOnCapture,value=>{
+   if(prefs.CopyOnCapture==value)return;
+   prefs.AutoCopy=false;prefs.AutoCopyEdits=value;changed();
+  });
+  Func<string> copyDescription=()=>prefs.AutoCopy&&!prefs.AutoCopyEdits
+   ?"以前の設定により、撮影直後の画像のみ自動でコピーされます。"
+   :"撮影直後と編集後の画像を自動でコピーします。";
+  var copyRow=new Row(autoCopy.AccessibleName,copyDescription(),autoCopy,1);
   var confirmClose=MakeSwitch("編集した後でウィンドウを閉じる際に確認する",prefs.ConfirmClose,value=>{if(prefs.ConfirmClose!=value){prefs.ConfirmClose=value;changed();}});
   var multiple=MakeSwitch("複数のウィンドウ",prefs.MultipleWindows,value=>{if(prefs.MultipleWindows!=value){prefs.MultipleWindows=value;changed();}});
   var border=MakeSwitch("各スクリーンショットに境界を追加",prefs.Border,value=>{if(prefs.Border!=value){prefs.Border=value;changed();}});
@@ -143,7 +150,7 @@ internal sealed class SettingsPane : UserControl {
   updateRow=new Row("現在のバージョン: "+AppUpdates.CurrentLabel,"",updateButton,10);
   updateButton.Click+=UpdateClicked;
   rows=new[]{
-   new Row("自動的に変更にコピー","スクリーンショットの編集内容はクリップボードに自動的にコピーされます",copyEdits,1),
+   copyRow,
    saveRow,
    new Row(confirmClose.AccessibleName,"",confirmClose,3),
    new Row(multiple.AccessibleName,"別のウィンドウで新しいスクリーンショットを開く",multiple,4),
@@ -167,7 +174,8 @@ internal sealed class SettingsPane : UserControl {
   SetTheme(new FluentTheme(prefs.Theme==Theme.Dark));
   Arrange();
   refreshValues=()=>{
-   save.Checked=prefs.AutoSave;copyEdits.Checked=prefs.AutoCopyEdits;confirmClose.Checked=prefs.ConfirmClose;
+   save.Checked=prefs.AutoSave;autoCopy.Checked=prefs.CopyOnCapture;confirmClose.Checked=prefs.ConfirmClose;
+   var detail=copyDescription();if(copyRow.Description.Text!=detail){copyRow.Description.Text=detail;Arrange();}
    multiple.Checked=prefs.MultipleWindows;border.Checked=prefs.Border;SyncHdrToggle();
    borderWidth.Value=prefs.BorderWidth;themeChoice.SelectedIndex=(int)prefs.Theme;showColor();FitFolderPath();
   };

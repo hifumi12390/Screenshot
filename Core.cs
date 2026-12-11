@@ -14,8 +14,10 @@ internal sealed class Prefs {
  internal Mode Mode;
  internal Theme Theme;
  internal int Delay;
- internal bool AutoSave, AutoCopy, Border; // AutoCopy applies only to initial capture.
+ internal bool AutoSave, AutoCopy, Border; // AutoCopy is the legacy capture-only setting.
  internal bool AutoCopyEdits, ConfirmClose, MultipleWindows;
+ // The settings switch in v1.1.1 and earlier wrote AutoCopyEdits, not AutoCopy.
+ internal bool CopyOnCapture {get{return AutoCopyEdits||AutoCopy;}}
  internal bool LoadedWithFallback { get; private set; }
  string settingsNotice;
  internal event Action SettingsNoticeChanged;

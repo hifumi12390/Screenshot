@@ -18,7 +18,7 @@ $app = Join-Path $env:LOCALAPPDATA 'Programs\Screenshot'
 無人インストールの前に、[同梱されるMicrosoftコードの利用条件](MICROSOFT-CODE-TERMS.txt)を確認してください。同意する場合は、次のコマンドを使います。
 
 ```powershell
-msiexec /i .\Screenshot-1.1.1-x64.msi /qn /norestart SCREENSHOT_ACCEPT_MS_CODE=1
+msiexec /i .\Screenshot-1.1.2-x64.msi /qn /norestart SCREENSHOT_ACCEPT_MS_CODE=1
 ```
 
 [ソースからのビルド手順](BUILD.md)

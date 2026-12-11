@@ -7,8 +7,9 @@ import native_win as n
 assert len(sys.argv)==3 and sys.argv[1] in ('manual','auto') and sys.argv[2]=='--approved-live-clipboard'
 kind=sys.argv[1]; root=n.R; n.R=root/('Clipboard-'+kind+'-run-'+str(time.time_ns())); n.R.mkdir()
 n.EXE=n.R/'Screenshot.exe';n.EXE.write_bytes((root/'Screenshot.exe').read_bytes())
-(n.R/'settings.txt').write_text('Mode=Rectangle\nDelay=0\nAutoSave=False\nAutoCopy='+str(kind=='auto')+'\n',encoding='utf-8')
-old=n.cursor();last=None; n.p=None; fixture=None; receiver=None
+# Exercise the settings switch's persisted v1.1.1 flags, not the hidden legacy opt-in.
+(n.R/'settings.txt').write_text('Mode=Rectangle\nDelay=0\nAutoSave=False\nAutoCopy=False\nAutoCopyEdits='+str(kind=='auto')+'\n',encoding='utf-8')
+old=n.cursor();last=None; fixture=None; receiver=None; source=None
 log=n.R/'clipboard.jsonl'
 
 def event(stage,**kwargs):
@@ -46,21 +47,23 @@ try:
   n.wait(lambda:any('クリップボードにコピーしました' in s for s in texts(h)),'manual copy status')
  else:assert any('コピー済み' in t for t in labels),ascii(labels)
  final=n.clip();assert final!=base
- n.close(h);kill(fixture);fixture=None
+ source=n.p;kill(fixture);fixture=None
+ assert source is not None
  if n.cursor()==last:n.position(*old);last=None
- # Paste after the source process exits, proving persistent clipboard ownership.
+ # Switch to another app and paste without closing Screenshot or copying manually.
  receiver=subprocess.Popen([str(root/'PasteReceiver.exe')]);n.p=receiver
  r=n.wait(lambda:next(iter(n.owned('Screenshot Paste Receiver')),None),'paste test app')
  wait_fg(r,'PasteReceiver');assert n.clip()==final,'clipboard changed before paste'
  n.keys(r,0x11,0x56)
  value=n.wait(lambda:next((s for s in texts(r) if s.startswith(('PASS','FAIL'))),None),'paste result')
- event('paste',result=value,sequence_changed=True,source_closed=True);print(kind,value,flush=True)
+ assert source.poll() is None,'Screenshot exited before paste'
+ event('paste',result=value,sequence_changed=True,source_closed=False);print(kind,value,flush=True)
  assert value.startswith('PASS'),value
- n.close(r);event('pass')
+ n.close(r);n.p=source;n.close(h);event('pass')
 except Exception as ex:
  event('failure',error=str(ex));raise
 finally:
  if last is not None and n.cursor()==last:n.position(*old)
- kill(fixture);kill(receiver)
- if n.p is not receiver:kill(n.p)
+ kill(fixture);kill(receiver);kill(source)
+ kill(getattr(n,'p',None))
  print(log,flush=True)
