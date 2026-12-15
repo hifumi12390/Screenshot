@@ -11,6 +11,111 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
+// Single capture lease owns CPU pixels. No live desktop reads after selection starts.
+internal sealed class FrozenDesktop : IDisposable {
+    readonly HdrCapture.Output[] layout;
+    readonly List<Rectangle> warnings = new List<Rectangle>();
+    internal readonly Bitmap[] Images;
+    internal readonly Tuple<IntPtr,Rectangle>[] Windows;
+
+    readonly IntPtr[] dibs;
+    [StructLayout(LayoutKind.Sequential)]
+    struct Header {
+        internal int Size, Width, Height;
+        internal short Planes, Bits;
+        internal int Compression, Bytes, Xppm, Yppm, Used, Important;
+    }
+    [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
+    [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc,IntPtr obj);
+    [DllImport("gdi32.dll")] static extern bool GdiFlush();
+    [DllImport("gdi32.dll")] static extern IntPtr CreateDIBSection(IntPtr dc,ref Header info,uint usage,out IntPtr bits,IntPtr section,uint offset);
+    [DllImport("gdi32.dll")] static extern bool BitBlt(IntPtr dst,int dx,int dy,int w,int h,IntPtr src,int x,int y,int op);
+
+    // Direct top-down BGRX readback avoids the extra GDI+ staging bitmap and RGB conversion.
+    Bitmap ReadSdr(int index, Rectangle area) {
+        CaptureCore.ValidateCaptureArea(area);
+        var info = new Header { Size=Marshal.SizeOf(typeof(Header)), Width=area.Width, Height=-area.Height, Planes=1, Bits=32 };
+        IntPtr screen=GetDC(IntPtr.Zero), dc=IntPtr.Zero, old=IntPtr.Zero, bits;
+        try {
+            if (screen==IntPtr.Zero || (dc=CreateCompatibleDC(screen))==IntPtr.Zero ||
+                (dibs[index]=CreateDIBSection(screen,ref info,0,out bits,IntPtr.Zero,0))==IntPtr.Zero ||
+                (old=SelectObject(dc,dibs[index]))==IntPtr.Zero ||
+                !BitBlt(dc,0,0,area.Width,area.Height,screen,area.X,area.Y,0x40CC0020) || !GdiFlush())
+                throw new InvalidOperationException("画面を取得できませんでした。");
+            return new Bitmap(area.Width,area.Height,checked(area.Width*4),PixelFormat.Format32bppRgb,bits);
+        } finally {
+            if (old!=IntPtr.Zero) SelectObject(dc,old);
+            if (dc!=IntPtr.Zero) DeleteDC(dc);
+            if (screen!=IntPtr.Zero) ReleaseDC(IntPtr.Zero,screen);
+        }
+    }
+    internal FrozenDesktop(HdrCapture.Output[] outputs, bool windowMode) {
+        dibs = new IntPtr[outputs.Length];
+        layout = outputs;
+        Images = new Bitmap[layout.Length];
+        if (windowMode) using (var p = Process.GetCurrentProcess())
+            Windows = Win.Windows((uint)p.Id).Select(h => Tuple.Create(h, Win.Bounds(h))).ToArray();
+    }
+
+    internal static FrozenDesktop Read(HdrCapture.Output[] layout, Point cursor, bool correct, bool windowMode) {
+        var frame = new FrozenDesktop(layout, windowMode);
+        try {
+            // Allocate only physical tiles, not the potentially huge gaps between screens.
+            var order = Enumerable.Range(0,layout.Length).OrderByDescending(n => layout[n].Bounds.Contains(cursor)).ToArray();
+            var sdr = order.Where(i => !correct || layout[i].White==0).ToArray();
+            var hdr = order.Except(sdr).ToArray();
+            Action readSdr = () => Parallel.ForEach(sdr, new ParallelOptions { MaxDegreeOfParallelism=4 },
+                i => frame.Images[i]=frame.ReadSdr(i,layout[i].Bounds));
+            // Start HDR without waiting for SDR readback. Keep only one FP16 worker live.
+            Action readHdr = () => {
+                foreach (int i in hdr) {
+                    var area = layout[i].Bounds;
+                    var single = new[] { area };
+                    bool warning;
+                    frame.Images[i] = HdrCapture.CaptureConfirmed(area,layout,HdrCapture.LiveOutputs,delegate {},
+                        () => HdrCapture.TryCapture(area,single), screens => CaptureCore.Capture(area,screens),out warning);
+                    if (warning) frame.warnings.Add(area);
+                }
+            };
+            if (hdr.Length==0) readSdr();
+            else if (sdr.Length==0) readHdr();
+            else Parallel.Invoke(readHdr,readSdr);
+            return frame;
+        } catch { frame.Dispose(); throw; }
+    }
+
+    internal void Validate() { HdrCapture.RequireLayout(layout,HdrCapture.LiveOutputs()); }
+    internal bool HasWarning(Rectangle area) { return warnings.Any(r => r.IntersectsWith(area)); }
+    internal Bitmap Crop(Rectangle area) {
+        CaptureCore.ValidateCaptureArea(area);
+        var result = new Bitmap(area.Width,area.Height,PixelFormat.Format24bppRgb);
+        try {
+            using (var g = Graphics.FromImage(result)) {
+                g.Clear(Color.Black);
+                for (int i=0; i<Images.Length; ++i) {
+                    var screen = layout[i].Bounds;
+                    var part = Rectangle.Intersect(screen,area);
+                    if (part.Width<=0 || part.Height<=0) continue;
+                    var dest = part; dest.Offset(-area.X,-area.Y);
+                    part.Offset(-screen.X,-screen.Y);
+                    g.DrawImage(Images[i],dest,part,GraphicsUnit.Pixel);
+                }
+            }
+            return result;
+        } catch { result.Dispose(); throw; }
+    }
+    public void Dispose() {
+        for (int i=0;i<Images.Length;++i) {
+            if (Images[i]!=null) { Images[i].Dispose(); Images[i]=null; }
+            if (dibs[i]!=IntPtr.Zero) { DeleteObject(dibs[i]); dibs[i]=IntPtr.Zero; }
+        }
+    }
+}
+
 internal static class HdrCapture {
     const int Fp16Format = 10; // DXGI_FORMAT_R16G16B16A16_FLOAT; linear scRGB, not PQ.
     const int MaxDimension = 16384; // D3D11_TEXTURE2D dimension limit.
@@ -61,7 +166,7 @@ internal static class HdrCapture {
         try{requireCurrent();return normal;}catch{normal.Dispose();throw;}
     }
 
-    // Call only after the selection overlays are gone, with PerMonitorV2 physical bounds.
+    // Call before showing selection overlays, with PerMonitorV2 physical bounds.
     // This returns only HDR tiles; the caller owns tone mapping, existing GDI SDR pixels and any mask.
     // Never returns a partially valid HDR shot. SdrOnly and Unavailable contain no pixels.
     internal static Result TryCapture(Rectangle area, Rectangle[] screens) {

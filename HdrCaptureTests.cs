@@ -32,6 +32,23 @@ internal static class HdrCaptureTests {
                 Thread.Sleep(10000); return 0;
             }
             if (args.Length != 0) throw new InvalidOperationException("Unknown test route (no monitor route in this executable)");
+            var layout = new[] {
+                new HdrCapture.Output(new Rectangle(-4,-2,4,3),IntPtr.Zero,"left",0),
+                new HdrCapture.Output(new Rectangle(1,-1,3,2),IntPtr.Zero,"right",0)
+            };
+            using (var snapshot = new FrozenDesktop(layout,false)) {
+                snapshot.Images[0] = new Bitmap(4,3);
+                snapshot.Images[1] = new Bitmap(3,2);
+                snapshot.Images[0].SetPixel(3,1,Color.Red);
+                snapshot.Images[1].SetPixel(0,0,Color.Blue);
+                using(var crop=snapshot.Crop(new Rectangle(-1,-1,3,1))) {
+                    snapshot.Images[0].SetPixel(3,1,Color.Green);
+                    Require(crop.GetPixel(0,0).ToArgb()==Color.Red.ToArgb() &&
+                        crop.GetPixel(1,0).ToArgb()==Color.Black.ToArgb() &&
+                        crop.GetPixel(2,0).ToArgb()==Color.Blue.ToArgb(),"frozen crop, origin and gap");
+                }
+            }
+            Console.WriteLine("PASS frozen crop across negative origin, display gap and independent image ownership");
             var tiles = HdrCapture.Exchange("--owned-fixture", new[] {PayloadBounds}, new uint[] {1000}, 12000,"owned-window-fixture");
             var tile = tiles[0];
             Require(tiles.Length == 1 && tile.Bounds == PayloadBounds && tile.SdrWhiteLevel == 1000, "tile metadata");

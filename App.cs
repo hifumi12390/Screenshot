@@ -57,6 +57,7 @@ internal sealed partial class Home:Form {
  // All Home requests and release paths run on the application's single UI thread.
  sealed class CaptureReservation {
   internal readonly bool SeparateWindow;
+  internal bool Cancelled;
   internal CaptureReservation(bool separateWindow){SeparateWindow=separateWindow;}
  }
  static CaptureReservation processLease;
@@ -69,7 +70,7 @@ internal sealed partial class Home:Form {
  static bool HeadlessCaptureTest {get{return false;}}
 #endif
 #if !CAPTURE_WORKFLOW_TEST
- HdrCapture.Output[] captureLayout;
+ FrozenDesktop frozen;
 #endif
  bool pendingOcr, dirty, closingForUpdate;
  readonly bool managedLifetime;
@@ -142,7 +143,7 @@ internal sealed partial class Home:Form {
  void StartRequest(bool fromHotkey,bool textOnly){
   var lease=ReserveCapture();if(lease==null)return;
   try{
-  if(!ConfirmReservation(lease))return;
+  if(captureInput!=null&&!ConfirmReservation(lease))return;
   pendingOcr=textOnly;pending=textOnly?Mode.Rectangle:prefs.Mode;seconds=textOnly?0:prefs.Delay;
   if(fromHotkey&&captureInput==null&&(seconds!=0||pending!=Mode.Fullscreen))CaptureHotkeys.ArmEscape(lease,this,()=>CancelSelectionOrDelay(lease));
   if(seconds==0){BeginCapture();return;}
@@ -158,24 +159,58 @@ internal sealed partial class Home:Form {
   if((lease.SeparateWindow||ConfirmDiscard())&&captureLease==lease)return true;
   ReleaseCapture(lease);return false;
  }
- void CancelSelectionOrDelay(object lease){if(lease!=captureLease||lease==null)return;if(timer.Enabled)CancelTimer();else if(session!=null)session.Cancel();}
- void ReleaseCapture(object lease){if(lease==null||captureLease!=lease)return;CaptureHotkeys.DisarmEscape(lease);busy=false;captureLease=null;processLease=null;}
+ void CancelSelectionOrDelay(object lease){if(lease!=captureLease||lease==null)return;if(timer.Enabled)CancelTimer();else if(session!=null&&session.Started)session.Cancel();else if(busy)captureLease.Cancelled=true;}
+ void ReleaseCapture(object lease){if(lease==null||captureLease!=lease)return;CaptureHotkeys.DisarmEscape(lease);
+#if !CAPTURE_WORKFLOW_TEST
+  if(frozen!=null){frozen.Dispose();frozen=null;}
+#endif
+  busy=false;captureLease=null;processLease=null;}
  void Tick(){if(!timer.Enabled||captureLease==null)return;int remain=seconds-(int)countdown.Elapsed.TotalSeconds;if(remain>0){status.Text="切り取りまで "+remain+" 秒  ·  Esc で中止";return;}EndTimer();BeginCapture();}
  void EndTimer(){timer.Stop();countdown.Stop();start.Text="＋ 新規";start.Glyph="plus";mode.Enabled=delay.Enabled=options.Enabled=preview.Enabled=preview.EditorTools.Enabled=extract.Enabled=true;save.Enabled=copy.Enabled=paint.Enabled=share.Enabled=preview.HasImage;}
  void CancelTimer(){if(!timer.Enabled)return;try{EndTimer();status.Text="切り取りを中止しました";}finally{ReleaseCapture(captureLease);}}
+#if !CAPTURE_WORKFLOW_TEST
+ async
+#endif
  void BeginCapture(){
-  if(busy)return;busy=true;
+  if(busy)return;busy=true;var lease=captureLease;
   try{
 #if CAPTURE_WORKFLOW_TEST
    if(captureInput==null)throw new InvalidOperationException("A synthetic pixel provider is required.");
    var screens=captureInput.Displays();
 #else
-   captureLayout=captureInput==null?HdrCapture.LiveOutputs():null;
-   var screens=captureLayout==null?captureInput.Displays():captureLayout.Select(o=>o.Bounds).ToArray();
+   Rectangle[] screens;
+   if(captureInput!=null)screens=captureInput.Displays();
+   else{
+    var layout=HdrCapture.LiveOutputs();
+    screens=layout.Select(o=>o.Bounds).ToArray();
+    bool correct=prefs.HdrCorrection,windowMode=pending==Mode.Window;
+    var cursor=Cursor.Position;
+    var read=Task.Run(()=>FrozenDesktop.Read(layout,cursor,correct,windowMode));
+    // Create invisible handles while pixels transfer. Do not show, activate, hide
+    // or prompt until the entire desktop is frozen. Always join the reader.
+    Exception preparationError=null;
+    try{
+     if(pending!=Mode.Fullscreen){
+      session=new Session(pending,screens,Complete);
+      session.Prepare();
+     }
+    }catch(Exception e){preparationError=e;}
+    var frame=await read;
+    if(lease!=captureLease){frame.Dispose();return;}
+    frozen=frame;
+    if(preparationError!=null)throw preparationError;
+    if(lease.Cancelled||!ConfirmReservation(lease)){
+     if(session!=null){session.Dispose();session=null;}
+     ReleaseCapture(lease);return;
+    }
+    frozen.Validate();
+    if(session!=null)session.Attach(frame.Images,frame.Windows);
+   }
 #endif
    if(pending==Mode.Fullscreen){Hide();Complete(CaptureCore.Desktop(screens),screens,null,IntPtr.Zero);return;}
-   session=new Session(pending,screens,Complete,captureInput);session.Show();Hide();
-  }catch(Exception e){try{if(session!=null){session.Dispose();session=null;}Restore();status.Text="開始できません: "+e.Message;}finally{ReleaseCapture(captureLease);}}
+   if(captureInput!=null)session=new Session(pending,screens,Complete,captureInput);
+   session.Show();Hide();
+  }catch(Exception e){if(lease!=captureLease)return;try{if(session!=null){session.Dispose();session=null;}Restore();status.Text="開始できません: "+e.Message;}finally{ReleaseCapture(captureLease);}}
  }
  async void Complete(Rectangle area,Rectangle[] screens,Point[] polygon,IntPtr selected){
   var lease=captureLease;bool restore=true;
@@ -196,12 +231,10 @@ internal sealed partial class Home:Form {
 #if CAPTURE_WORKFLOW_TEST
     throw new InvalidOperationException("Desktop capture is disabled in the workflow test build.");
 #else
-    var layout=captureLayout;bool correct=prefs.HdrCorrection;
-    int hr=Win.DwmFlush();if(hr<0)Marshal.ThrowExceptionForHR(hr);
-    validate=()=>{HdrCapture.RequireLayout(layout,HdrCapture.LiveOutputs());CheckSelectedWindow(selected,area);};
-    validate();
-    var worker=correct?Task.Run(()=>HdrCapture.TryCapture(area,screens)):null;pendingRead=worker;
-    acquire=()=>HdrCapture.CaptureConfirmed(area,layout,HdrCapture.LiveOutputs,()=>CheckSelectedWindow(selected,area),()=>worker.Result,s=>CaptureCore.Capture(area,s),out hdrUnavailable,correct);
+    var frame=frozen;
+    validate=frame.Validate;
+    hdrUnavailable=frame.HasWarning(area);
+    acquire=()=>frame.Crop(area);
 #endif
    }
    // Only data (never controls or a UI-owned bitmap) crosses the worker boundary.
@@ -226,9 +259,6 @@ internal sealed partial class Home:Form {
    if(bitmap==null)throw new InvalidOperationException("Pixel provider returned no image.");
    if(bitmap.Size!=area.Size){bitmap.Dispose();throw new InvalidOperationException("Pixel provider returned incorrect dimensions.");}
    return bitmap;
- }
- static void CheckSelectedWindow(IntPtr selected,Rectangle area){
-  if(selected!=IntPtr.Zero&&(!Win.IsWindowVisible(selected)||Win.IsIconic(selected)||Win.Bounds(selected)!=area))throw new InvalidOperationException("選んだウィンドウの位置が変わりました。もう一度選択してください。");
  }
  // Ownership of the incoming bitmap stays with the caller; loaded documents copy it.
  internal Home AcceptCapture(Bitmap next,Rectangle area,Point[] polygon,bool textOnly){
@@ -311,16 +341,22 @@ internal sealed partial class Home:Form {
 }
 internal sealed class Session:IDisposable {
  readonly Rectangle[] screens; readonly Shade[] shades; readonly Mode mode;
- readonly List<IntPtr> windows; readonly List<Point> path=new List<Point>();
+ Tuple<IntPtr,Rectangle>[] windows; readonly List<Point> path=new List<Point>();
  readonly Action<Rectangle,Rectangle[],Point[],IntPtr> complete;
  Shade dragOwner;Point anchor;bool ended;
  readonly CaptureWorkflowInput captureInput;
  internal Session(Mode m,Rectangle[] s,Action<Rectangle,Rectangle[],Point[],IntPtr> callback,CaptureWorkflowInput captureInput=null){
   this.captureInput=captureInput;screens=s;mode=m;complete=callback;if(s.Length==0)throw new InvalidOperationException("画面がありません。");
-  if(mode==Mode.Window&&captureInput==null)using(var p=Process.GetCurrentProcess())windows=Win.Windows((uint)p.Id);
   shades=new Shade[s.Length];Point cursor=captureInput==null?Cursor.Position:Point.Empty;try{for(int i=0;i<s.Length;i++)shades[i]=new Shade(this,s[i],s[i].Contains(cursor),m);}catch{Dispose();throw;}
  }
+ internal bool Started{get;private set;}
+ internal void Prepare(){foreach(var shade in shades){var handle=shade.Handle;}}
+ internal void Attach(Bitmap[] images,Tuple<IntPtr,Rectangle>[] targets){
+  windows=targets;
+  for(int i=0;i<shades.Length;i++)shades[i].Frame=images[i];
+ }
  internal void Show(){
+  Started=true;
   if(captureInput!=null)return;
   var active=shades.FirstOrDefault(s=>s.Hint)??shades[0];
 
@@ -329,7 +365,7 @@ internal sealed class Session:IDisposable {
   if(mode==Mode.Window)Move(active,Cursor.Position);
  }
  void DisplayChanged(object s,EventArgs e){var window=shades.FirstOrDefault(w=>w!=null&&!w.IsDisposed&&w.IsHandleCreated);if(window==null)return;try{window.BeginInvoke((Action)Cancel);}catch(InvalidOperationException){}}
- Rectangle WindowAt(Point p,out IntPtr found){if(captureInput!=null){var target=captureInput.WindowAt(p);found=target.Item1;return target.Item2;}foreach(var h in windows){var b=Win.Bounds(h);if(b.Contains(p)&&Win.IsWindowVisible(h)&&!Win.IsIconic(h)){found=h;return b;}}found=IntPtr.Zero;return Rectangle.Empty;}
+ Rectangle WindowAt(Point p,out IntPtr found){if(captureInput!=null){var target=captureInput.WindowAt(p);found=target.Item1;return target.Item2;}foreach(var w in windows)if(w.Item2.Contains(p)){found=w.Item1;return w.Item2;}found=IntPtr.Zero;return Rectangle.Empty;}
  internal void Begin(Shade s,Point p){if(ended||dragOwner!=null)return;anchor=p;dragOwner=s;if(captureInput==null)s.Capture=true;path.Clear();path.Add(anchor);}
  internal void Move(Shade s,Point p){
   if(ended)return;
@@ -353,21 +389,46 @@ internal sealed class Shade:Form {
  readonly Session owner;readonly Rectangle screen;readonly Mode mode;
  Rectangle current;Point[] polygon;bool outlineOnly;
  internal bool Hint{get;private set;}
+ internal Bitmap Frame{private get;set;}
  internal Shade(Session owner,Rectangle bounds,bool hint,Mode mode){
   this.owner=owner;this.mode=mode;screen=bounds;Hint=hint;
-  Text=App.Name+" Selection";ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
-  AutoScaleMode=AutoScaleMode.None;Bounds=bounds;TopMost=true;BackColor=Color.Black;Opacity=.58;Cursor=Cursors.Cross;
+  Text=App.Name+" Selection";FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
+  AutoScaleMode=AutoScaleMode.None;Bounds=bounds;TopMost=true;BackColor=Color.Black;DoubleBuffered=true;SetStyle(ControlStyles.Opaque,true);Cursor=Cursors.Cross;
+ }
+ // Tool windows stay out of the taskbar without creating a hidden owner per monitor.
+ protected override CreateParams CreateParams {
+  get { const int AppWindow=0x40000,ToolWindow=0x80;var cp=base.CreateParams;cp.ExStyle=(cp.ExStyle&~AppWindow)|ToolWindow;return cp; }
  }
  protected override void OnShown(EventArgs e){base.OnShown(e);Bounds=screen;}
  internal void Select(Rectangle r,Point[] path,bool outline){
   if(r==current&&path==null&&polygon==null&&outlineOnly==outline)return;
-  current=r;polygon=path;outlineOnly=outline;var before=Region;var clipped=Rectangle.Intersect(r,screen);
-  if(outline||clipped.Width<=0||clipped.Height<=0)Region=null;
-  else {var next=new Region(ClientRectangle);if(path==null){clipped.Offset(-screen.X,-screen.Y);next.Exclude(clipped);}else using(var shape=CaptureCore.Polygon(path,screen.Location))next.Exclude(shape);Region=next;}
-  if(before!=null)before.Dispose();Invalidate();
+  var previous=current;bool rectangle=polygon==null&&path==null&&!outline&&!outlineOnly;
+  current=r;polygon=path;outlineOnly=outline;
+  if(Hint&&(previous.IsEmpty||current.IsEmpty)){Invalidate();return;}
+  if(!previous.IntersectsWith(screen)&&!r.IntersectsWith(screen))return;
+  if(rectangle){
+   previous.Offset(-screen.X,-screen.Y);r.Offset(-screen.X,-screen.Y);
+   using(var changed=new Region(previous)){changed.Xor(r);changed.Intersect(ClientRectangle);Invalidate(changed);}
+  }else{InvalidateSelection(previous);InvalidateSelection(current);}
+ }
+ void InvalidateSelection(Rectangle bounds){
+  bounds.Intersect(screen);if(bounds.Width<=0||bounds.Height<=0)return;
+  bounds.Offset(-screen.X,-screen.Y);Invalidate(bounds);
  }
  protected override void OnPaint(PaintEventArgs e){
   base.OnPaint(e);
+  if(Frame!=null){
+   var graphics=e.Graphics;
+   var clip=e.ClipRectangle;
+   graphics.DrawImage(Frame,clip,clip,GraphicsUnit.Pixel);
+   var state=graphics.Save();
+   if(!outlineOnly&&!current.IsEmpty){
+    if(polygon==null){var local=current;local.Offset(-screen.X,-screen.Y);graphics.ExcludeClip(local);}
+    else if(polygon.Length>=3)using(var shape=CaptureCore.Polygon(polygon,screen.Location))graphics.SetClip(shape,System.Drawing.Drawing2D.CombineMode.Exclude);
+   }
+   using(var dim=new SolidBrush(Color.FromArgb(148,Color.Black)))graphics.FillRectangle(dim,e.ClipRectangle);
+   graphics.Restore(state);
+  }
   if(outlineOnly&&current.Width>4&&current.Height>4){var r=current;r.Offset(-screen.X,-screen.Y);using(var p=new Pen(Color.FromArgb(220,200,255),5))e.Graphics.DrawRectangle(p,r.X+2,r.Y+2,r.Width-4,r.Height-4);}
   if(Hint&&current.IsEmpty){
    var g=e.Graphics;float s=g.DpiX/96f,w=344*s;var box=new RectangleF((ClientSize.Width-w)/2f,12*s,w,42*s);
