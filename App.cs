@@ -71,6 +71,37 @@ internal sealed partial class Home:Form {
 #endif
 #if !CAPTURE_WORKFLOW_TEST
  FrozenDesktop frozen;
+ // Exclude our own visible windows without deactivating the application whose
+ // popup is being captured. Never leave the editor excluded between shots.
+ [DllImport("user32.dll")] static extern bool GetWindowDisplayAffinity(IntPtr hwnd,out uint value);
+ [DllImport("user32.dll")] static extern bool SetWindowDisplayAffinity(IntPtr hwnd,uint value);
+ async Task<FrozenDesktop> ReadWithoutHomes(HdrCapture.Output[] layout,Point cursor,bool correct,bool windowMode){
+  const uint ExcludeFromCapture=0x11;
+  var changed=new Dictionary<IntPtr,uint>();
+  FrozenDesktop frame=null;
+  try{
+   foreach(var home in Application.OpenForms.OfType<Home>().ToArray()){
+    if(!home.Visible||!home.IsHandleCreated||Win.IsIconic(home.Handle))continue;
+    var hwnd=home.Handle;uint previous;
+    if(!GetWindowDisplayAffinity(hwnd,out previous)||!SetWindowDisplayAffinity(hwnd,ExcludeFromCapture))
+     throw new InvalidOperationException("Screenshotのウィンドウを最小化してから、もう一度撮影してください。");
+    changed.Add(hwnd,previous);
+   }
+   if(changed.Count!=0)Marshal.ThrowExceptionForHR(Win.DwmFlush());
+   frame=await Task.Run(()=>FrozenDesktop.Read(layout,cursor,correct,windowMode));
+  }finally{
+   bool failed=false;
+   foreach(var pair in changed){
+    var owner=Control.FromHandle(pair.Key) as Home;
+    if(owner!=null&&!owner.IsDisposed&&!SetWindowDisplayAffinity(pair.Key,pair.Value))failed=true;
+   }
+   if(failed&&frame!=null){
+    frame.Dispose();
+    throw new InvalidOperationException("ウィンドウのキャプチャ設定を戻せませんでした。Screenshotを再起動してください。");
+   }
+  }
+  return frame;
+ }
 #endif
  bool pendingOcr, dirty, closingForUpdate;
  readonly bool managedLifetime;
@@ -185,7 +216,7 @@ internal sealed partial class Home:Form {
     screens=layout.Select(o=>o.Bounds).ToArray();
     bool correct=prefs.HdrCorrection,windowMode=pending==Mode.Window;
     var cursor=Cursor.Position;
-    var read=Task.Run(()=>FrozenDesktop.Read(layout,cursor,correct,windowMode));
+    var read=ReadWithoutHomes(layout,cursor,correct,windowMode);
     // Create invisible handles while pixels transfer. Do not show, activate, hide
     // or prompt until the entire desktop is frozen. Always join the reader.
     Exception preparationError=null;
