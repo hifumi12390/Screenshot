@@ -19,6 +19,7 @@ internal static class EditorUiTests {
   if(args.Length==1&&args[0]=="settings"){try{CheckHdrSetting();}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
   if(args.Length==1&&args[0]=="capture-copy"){try{CheckCapturePreferences();}catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}return;}
   if(args.Length==2&&args[0]=="palette-state"){try{CheckPaletteState(args[1]);}catch(Exception e){Console.Error.WriteLine(e.Message);Environment.ExitCode=1;}return;}
+  if(args.Length==1&&args[0]=="ink"){CheckInk();return;}
   if(args.Length==1){CheckRotationRegression(args[0]);return;}
   using(var editor=new EditorPane(delegate(string s){})) using(var source=new Bitmap(300,200)) {
    using(var g=Graphics.FromImage(source))g.Clear(Color.White);
@@ -41,6 +42,53 @@ internal static class EditorUiTests {
   CheckSettingsReadFailure();
   CheckShapeBarFrame();
   CheckImportedShapeCanvas();
+ }
+ [System.Runtime.InteropServices.DllImport("user32.dll",EntryPoint="SendMessageW")]
+ static extern IntPtr SliderMessage(IntPtr hwnd,int msg,IntPtr key,IntPtr flags);
+ static void CheckInk(){
+  string root=AppDomain.CurrentDomain.BaseDirectory,path=Path.Combine(root,"ink-"+Guid.NewGuid()+".txt");
+  try{
+   File.WriteAllText(path,"PenWidth=0\nMarkerWidth=100\nPenArgb=0\nTheme=Dark\n");
+   var prefs=Prefs.Read(path);
+   Need(prefs.PenWidth==4&&prefs.MarkerWidth==18&&prefs.PenArgb==Color.Crimson.ToArgb(),"invalid ink preferences ignored");
+   using(var form=new Home(b=>{},s=>{},shared:prefs,settingsPath:path))using(var source=new Bitmap(600,300)){
+    using(var g=Graphics.FromImage(source))g.Clear(Color.White);
+    form.ClientSize=new Size(800,600);var pane=Children(form).OfType<EditorPane>().Single();
+    pane.LoadImage(source);form.Show();Application.DoEvents();
+    foreach(bool marker in new[]{false,true}){
+     var button=(FluentButton)FindButton(Children(form),marker?"蛍光ペン":"ボールペン");
+     if(marker)button.PerformClick();button.PerformClick();Application.DoEvents();
+     var menu=button.ContextMenuStrip;Need(menu.Visible,"ink flyout opens");
+     var panel=((ToolStripControlHost)menu.Items[0]).Control;
+     FindButton(Children(panel),marker?"パステル グリーン":"ブルー").PerformClick();
+     FindButton(Children(panel),marker?"24 px":"8 px").PerformClick();Application.DoEvents();
+     Need(menu.Visible&&Children(panel).OfType<TrackBar>().Single().Value==(marker?24:8),"immediate preset selection");
+     var slider=Children(panel).OfType<TrackBar>().Single();
+     SliderMessage(slider.Handle,0x100,(IntPtr)Keys.Right,IntPtr.Zero);
+     SliderMessage(slider.Handle,0x101,(IntPtr)Keys.Right,IntPtr.Zero);
+     Application.DoEvents();
+     Need(slider.Value==(marker?25:9)&&(marker?Prefs.Read(path).MarkerWidth:Prefs.Read(path).PenWidth)==slider.Value,"slider keyboard change persisted");
+     using(var icon=new Bitmap(button.Width,button.Height)){
+      button.DrawToBitmap(icon,button.ClientRectangle);
+      Need(Enumerable.Range(icon.Height/2,icon.Height-icon.Height/2).Any(row=>icon.GetPixel(icon.Width/2,row).ToArgb()==(marker?Color.FromArgb(128,255,158):Color.FromArgb(0,77,230)).ToArgb()),"toolbar stripe matches selected color");
+     }
+     FindButton(Children(panel),marker?"24 px":"8 px").PerformClick();
+     using(var shot=new Bitmap(panel.Width,panel.Height)){panel.DrawToBitmap(shot,panel.ClientRectangle);shot.Save(Path.Combine(root,marker?"marker.png":"pen.png"));}
+     menu.Close();int y=marker?150:50;
+     pane.Begin(pane.CanvasPoint(new Point(40,y)));pane.Finish(pane.CanvasPoint(new Point(240,y)));
+     using(var image=pane.Export()){
+      var pixel=image.GetPixel(120,y);Need(marker?pixel.G==255&&pixel.R>180&&pixel.R<240:pixel.ToArgb()==Color.FromArgb(0,77,230).ToArgb(),"rendered ink color");
+      Need(image.GetPixel(120,y+(marker?10:3)).ToArgb()!=Color.White.ToArgb(),"rendered ink width");
+     }
+    }
+   }
+   var saved=Prefs.Read(path);
+   Need(saved.PenWidth==8&&saved.MarkerWidth==24&&saved.PenArgb==Color.FromArgb(0,77,230).ToArgb()&&saved.MarkerArgb==Color.FromArgb(128,255,158).ToArgb()&&saved.Theme==Theme.Dark,"independent preferences reload");
+   using(var reopened=new EditorPane(s=>{},preferences:saved)){
+    Need(((FluentButton)FindButton(Children(reopened.EditorTools),"ボールペン")).InkStripe.ToArgb()==saved.PenArgb&&((FluentButton)FindButton(Children(reopened.EditorTools),"蛍光ペン")).InkStripe.ToArgb()==saved.MarkerArgb,"reopened editor restores toolbar colors");
+   }
+   Console.WriteLine("PASS ink flyouts, sliders, toolbar stripes, export, invalid settings and reload");
+  }finally{File.Delete(path);}
  }
  static void CheckPaletteState(string path){
   using(var form=new Home(b=>{},s=>{},shared:new Prefs{Theme=Theme.Dark,AutoCopyEdits=false})){
@@ -670,7 +718,7 @@ internal static class EditorUiTests {
     Need(outlineMenu!=null,"outline opens a shape flyout instead of a modal dialog");
     var colors=outlineMenu.Items.OfType<ToolStripControlHost>().Single().Control;
     var noOutline=Children(colors).OfType<Button>().Single(i=>i.AccessibleName=="透明");
-    Need(Children(colors).OfType<Button>().Count()==30,"reference outline palette has 30 swatches");
+    Need(Children(colors).OfType<Button>().Count()==36,"30 swatches, custom color and five widths");
     Need(Children(colors).OfType<TrackBar>().Select(t=>t.AccessibleName).SequenceEqual(new[]{"不透明度","線の幅"}),"reference provides inline opacity and width controls");
     var startShape=new Point(20,140);var endShape=new Point(120,190);
     pane.Document.Add(EditKind.Rect,new[]{startShape,endShape},Color.Red,4,Color.Blue);

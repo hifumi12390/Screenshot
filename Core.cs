@@ -13,6 +13,10 @@ internal enum Theme { System, Light, Dark }
 internal sealed class Prefs {
  internal Mode Mode;
  internal Theme Theme;
+ internal int PenArgb=Color.Crimson.ToArgb();
+ internal int MarkerArgb=Color.Gold.ToArgb();
+ internal int PenWidth=4;
+ internal int MarkerWidth=18;
  internal int Delay;
  internal bool AutoSave, AutoCopy, Border; // AutoCopy is the legacy capture-only setting.
  internal bool AutoCopyEdits, ConfirmClose, MultipleWindows;
@@ -94,6 +98,10 @@ internal sealed class Prefs {
       case "MultipleWindows":if(Boolean.TryParse(kv[1],out b))p.MultipleWindows=b;break;
       case "HdrCorrection":if(Boolean.TryParse(kv[1],out b))p.HdrCorrection=b;break;
       case "SaveFolder":if(IsValidSaveFolder(kv[1]))p.SaveFolder=kv[1];break;
+      case "PenArgb":if(ParseInt(kv[1],out n)&&Color.FromArgb(n).A==255)p.PenArgb=n;break;
+      case "MarkerArgb":if(ParseInt(kv[1],out n)&&Color.FromArgb(n).A==255)p.MarkerArgb=n;break;
+      case "PenWidth":if(ParseInt(kv[1],out n)&&n>=1&&n<=64)p.PenWidth=n;break;
+      case "MarkerWidth":if(ParseInt(kv[1],out n)&&n>=1&&n<=64)p.MarkerWidth=n;break;
       case "BorderArgb":if(ParseInt(kv[1],out n))p.BorderArgb=n;break;
       case "BorderWidth":if(ParseInt(kv[1],out n)&&IsValidBorderWidth(n))p.BorderWidth=n;break;
      }
@@ -116,6 +124,10 @@ internal sealed class Prefs {
   if(before==null||MultipleWindows!=before.MultipleWindows)target.MultipleWindows=MultipleWindows;
   if(before==null||HdrCorrection!=before.HdrCorrection)target.HdrCorrection=HdrCorrection;
   if(before==null||SaveFolder!=before.SaveFolder)target.SaveFolder=SaveFolder;
+  if(before==null||PenArgb!=before.PenArgb)target.PenArgb=PenArgb;
+  if(before==null||MarkerArgb!=before.MarkerArgb)target.MarkerArgb=MarkerArgb;
+  if(before==null||PenWidth!=before.PenWidth)target.PenWidth=PenWidth;
+  if(before==null||MarkerWidth!=before.MarkerWidth)target.MarkerWidth=MarkerWidth;
   if(before==null||BorderArgb!=before.BorderArgb)target.BorderArgb=BorderArgb;
   if(before==null||BorderWidth!=before.BorderWidth)target.BorderWidth=BorderWidth;
  }
@@ -154,6 +166,10 @@ internal sealed class Prefs {
    using(var f=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None)){
     owns=true;
     using(var writer=new StreamWriter(f,new System.Text.UTF8Encoding(true,true),1024,true)){
+     writer.WriteLine("PenArgb="+PenArgb.ToString(CultureInfo.InvariantCulture));
+     writer.WriteLine("MarkerArgb="+MarkerArgb.ToString(CultureInfo.InvariantCulture));
+     writer.WriteLine("PenWidth="+PenWidth.ToString(CultureInfo.InvariantCulture));
+     writer.WriteLine("MarkerWidth="+MarkerWidth.ToString(CultureInfo.InvariantCulture));
      writer.Write("Mode={0}\nDelay={1}\nTheme={2}\nAutoSave={3}\nAutoCopy={4}\nBorder={5}\n",Mode,Delay,Theme,AutoSave,AutoCopy,Border);
      writer.Write("AutoCopyEdits={0}\nConfirmClose={1}\nMultipleWindows={2}\nSaveFolder={3}\nBorderArgb={4}\nBorderWidth={5}\n",AutoCopyEdits,ConfirmClose,MultipleWindows,SaveFolder,BorderArgb.ToString(CultureInfo.InvariantCulture),BorderWidth);
      writer.Write("HdrCorrection={0}\n",HdrCorrection);

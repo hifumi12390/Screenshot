@@ -121,7 +121,7 @@ internal sealed partial class Home:Form {
   settings=settingsPath??Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"settings.txt");
   preferenceSession=PreferenceSession.Open(settings,shared);prefs=preferenceSession.Values;
   status=new Label{Dock=DockStyle.Bottom,Height=24,TextAlign=ContentAlignment.MiddleCenter,AutoEllipsis=true};
-  preview=new EditorPane(text=>status.Text=EditorStatus(text),copyText,expected=>{if(status.Text==EditorStatus(expected))status.Text=EditorStatus(prefs.SettingsNotice??"");}){Dock=DockStyle.Fill,AccessibleName="切り取りプレビューと編集"};
+  preview=new EditorPane(text=>status.Text=EditorStatus(text),copyText,expected=>{if(status.Text==EditorStatus(expected))status.Text=EditorStatus(prefs.SettingsNotice??"");},prefs,Persist){Dock=DockStyle.Fill,AccessibleName="切り取りプレビューと編集"};
   preview.ImageEdited+=(s,e)=>{
    dirty=true;
    if(redactionCopyNotice!=null)status.Text="";

@@ -77,6 +77,7 @@ internal sealed class FluentButton:Button {
  protected override void OnMouseCaptureChanged(EventArgs e){down=false;Invalidate();base.OnMouseCaptureChanged(e);}
  Color? swatch;
  internal Color? Swatch{get{return swatch;}set{if(swatch!=value){swatch=value;Invalidate();}}}
+ internal Color InkStripe {get;set;}
  internal Action<Graphics,Rectangle> OverlayPaint;
  protected override void OnPaint(PaintEventArgs e){
   var g=e.Graphics;var t=theme;bool hc=SystemInformation.HighContrast;
@@ -86,6 +87,12 @@ internal sealed class FluentButton:Button {
   using(var p=FluentTheme.Rounded(new RectangleF(.5f,.5f,Width-1,Height-1),5*s)){
    if(filled||selected||over||down||hc){Color b=hc?SystemColors.Highlight:down?t.Pressed:over?t.Hover:t.Card;using(var brush=new SolidBrush(b))g.FillPath(brush,p);}
    if(Focused&&ShowFocusCues||selected){using(var pen=new Pen(Focused&&ShowFocusCues?text:t.Stroke,Focused&&ShowFocusCues?1.5f*s:s))g.DrawPath(pen,p);}
+  }
+  if(!InkStripe.IsEmpty){
+   using(var stripe=FluentTheme.Rounded(new RectangleF(Width/2f-10*s,Height-8*s,20*s,3*s),1.5f*s))
+   using(var brush=new SolidBrush(InkStripe))using(var edge=new Pen(Color.FromArgb(115,t.Text),s)){
+    g.FillPath(brush,stripe);g.DrawPath(edge,stripe);
+   }
   }
   if(selected&&!hc)using(var p=FluentTheme.Rounded(new RectangleF(Width/2f-8*s,Height-3*s,16*s,2*s),s))using(var b=new SolidBrush(t.Accent))g.FillPath(b,p);
   if(swatch.HasValue){

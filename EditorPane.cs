@@ -43,12 +43,20 @@ internal sealed class EditorPane : UserControl {
  Rectangle crop;
  RectangleF shapeStart;
  PointF gestureStart,gestureLast;
- Color ink=Color.Crimson, marker=Color.Gold, shapeColor=ShapePalette.Red, shapeFill=Color.Empty;
- float penWidth=4, markerWidth=18, shapeWidth=4;
+ readonly Prefs inkPrefs;
+ readonly Action saveInk;
+ readonly ContextMenuStrip penMenu,markerMenu;
+ Color ink {get{return Color.FromArgb(inkPrefs.PenArgb);}}
+ Color marker {get{return Color.FromArgb(inkPrefs.MarkerArgb);}}
+ float penWidth {get{return inkPrefs.PenWidth;}}
+ float markerWidth {get{return inkPrefs.MarkerWidth;}}
+ Color shapeColor=ShapePalette.Red, shapeFill=Color.Empty;
+ float shapeWidth=4;
 
  readonly Action<string> clearNotice;
  const string OcrProgress="この PC で文字を認識しています…";
- internal EditorPane(Action<string> notify,Action<string> copyText=null,Action<string> clearNotice=null) {
+ internal EditorPane(Action<string> notify,Action<string> copyText=null,Action<string> clearNotice=null,Prefs preferences=null,Action persist=null) {
+  inkPrefs=preferences??new Prefs();saveInk=persist??delegate{};
   message=notify;
   this.clearNotice=clearNotice??(_=>notify(""));
   publishText=copyText??SetClipboardText;
@@ -84,6 +92,8 @@ internal sealed class EditorPane : UserControl {
   shapeBar.Controls.AddRange(new Control[]{fill,outline});
   pen=Tool("ボールペン","pen",()=>SelectInk(EditKind.Pen));
   high=Tool("蛍光ペン","highlight",()=>SelectInk(EditKind.Highlighter));
+  penMenu=InkMenu(pen,false);markerMenu=InkMenu(high,true);
+  inkPrefs.PreferencesChanged+=RefreshInk;RefreshInk();
   erase=Tool("消しゴム","erase",()=>SetTool(ActionMode.Erase,kind));
   shape=Tool("図形","shapes",ShowShapes);
   trim=Tool("画像のトリミング","crop",()=>SetTool(ActionMode.Crop,kind));
@@ -122,7 +132,6 @@ internal sealed class EditorPane : UserControl {
   var b=new FluentButton("",glyph,36){Height=36,Margin=new Padding(0,0,4,0),AccessibleName=label,AccessibleDescription=shortcut,TabStop=true};
   toolTips.SetToolTip(b,shortcut==null?label:label+" ("+shortcut+")");b.Click+=(s,e)=>click();return b;
  }
- static Button Button(string text,int width,Action click){var b=new Button{Text=text,Width=width,Height=29,FlatStyle=FlatStyle.Flat,UseVisualStyleBackColor=false};b.FlatAppearance.BorderSize=0;b.Click+=(s,e)=>click();return b;}
  static void DrawMissingEmoji(Graphics g,Rectangle r,FluentButton button){TextRenderer.DrawText(g,"?",button.Font,r,button.ForeColor,TextFormatFlags.HorizontalCenter|TextFormatFlags.VerticalCenter);}
  static ContextMenuStrip PaletteMenu(ShapePalette palette,string name){
   var menu=new ContextMenuStrip{ShowImageMargin=false,Padding=new Padding(1),AccessibleName=name};
@@ -170,6 +179,10 @@ internal sealed class EditorPane : UserControl {
    bar.ApplyTheme(theme);
    foreach(var b in bar.Controls.OfType<FluentButton>())b.Theme=theme;
   }
+  foreach(var menu in new[]{penMenu,markerMenu}){
+   FluentTheme.Menu(menu,theme);
+   ((ShapePalette)((ToolStripControlHost)menu.Items[0]).Control).ApplyTheme(theme);
+  }
   FluentTheme.Menu(fillMenu,theme);FluentTheme.Menu(outlineMenu,theme);
   fillPalette.ApplyTheme(theme);outlinePalette.ApplyTheme(theme);
   FluentTheme.Menu(emojiMenu,theme);
@@ -210,17 +223,32 @@ internal sealed class EditorPane : UserControl {
   if(mode==ActionMode.Crop)message("範囲をドラッグして、確定または Enter。Esc で取り消し。");
   else if(mode==ActionMode.Erase)message("消す線や図形をクリック。墨消しは Undo で戻せます。");
  }
- void SelectInk(EditKind tool){if(action==ActionMode.Draw&&kind==tool)EditInkStyle();else SetTool(ActionMode.Draw,tool);}
- void EditInkStyle(){
-  Color current=kind==EditKind.Highlighter?marker:ink;
-  float width=kind==EditKind.Highlighter?markerWidth:penWidth;
-  using(var box=new Form{Text="色と太さ",ClientSize=new Size(274,109),StartPosition=FormStartPosition.CenterParent,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false,ShowInTaskbar=false}){
-   var size=new NumericUpDown{Left=128,Top=14,Width=64,Minimum=1,Maximum=64,Value=(decimal)width,AccessibleName="太さ (px)"};
-   var choose=Button("色を選ぶ",108,()=>{using(var picker=new ColorDialog{Color=current,FullOpen=true})if(picker.ShowDialog(box)==DialogResult.OK)current=picker.Color;});choose.Left=10;choose.Top=10;
-   var ok=Button("適用",76,()=>{});ok.Left=184;ok.Top=66;ok.DialogResult=DialogResult.OK;
-   box.Controls.AddRange(new Control[]{choose,size,ok});box.AcceptButton=ok;
-   if(box.ShowDialog(this)==DialogResult.OK){if(kind==EditKind.Highlighter){marker=current;markerWidth=(float)size.Value;}else{ink=current;penWidth=(float)size.Value;}}
-  }
+ void RefreshInk(){
+  pen.InkStripe=ink;high.InkStripe=marker;pen.Invalidate();high.Invalidate();
+ }
+ ContextMenuStrip InkMenu(FluentButton button,bool highlight){
+  var tool=highlight?EditKind.Highlighter:EditKind.Pen;
+  var palette=new ShapePalette(true,(color,width)=>{
+   if(highlight){
+    if(color.HasValue)inkPrefs.MarkerArgb=color.Value.ToArgb();
+    if(width.HasValue)inkPrefs.MarkerWidth=(int)width.Value;
+   }else{
+    if(color.HasValue)inkPrefs.PenArgb=color.Value.ToArgb();
+    if(width.HasValue)inkPrefs.PenWidth=(int)width.Value;
+   }
+   RefreshInk();saveInk();
+  },tool);
+  var menu=PaletteMenu(palette,button.AccessibleName+" の色と太さ");
+  menu.Opening+=(s,e)=>{
+   if(action!=ActionMode.Draw||kind!=tool)SetTool(ActionMode.Draw,tool);
+   palette.UpdateState(highlight?marker:ink,highlight?markerWidth:penWidth,false);
+  };
+  button.ContextMenuStrip=menu;return menu;
+ }
+ void SelectInk(EditKind tool){
+  if(action!=ActionMode.Draw||kind!=tool){SetTool(ActionMode.Draw,tool);return;}
+  var button=tool==EditKind.Pen?pen:high;
+  button.ContextMenuStrip.Show(button,new Point(0,button.Height+4));
  }
  static bool IsShape(EditKind k){return k==EditKind.Rect||k==EditKind.Ellipse||k==EditKind.Line||k==EditKind.Arrow;}
  bool rotateDrag;
@@ -357,7 +385,7 @@ internal sealed class EditorPane : UserControl {
  }
  void QuickRedact(){try{var areas=OcrActions.SensitiveAreas(words,email.Checked,phone.Checked);if(areas.Length==0){message("対象の文字が見つかりませんでした。");return;}if(ApplyRedactions(areas))StartOcr();}catch(Exception e){message("クイック編集を実行できません: "+e.Message);}}
  void CopyTable(){if(recognizedTable==null)return;try{publishText(recognizedTable);message("表をコピーしました");}catch(Exception e){message("表をコピーできません: "+e.Message);}}
- protected override void Dispose(bool disposing){if(disposing){revision++;scanRequested=false;CancelScanWait();toolTips.Dispose();fillMenu.Dispose();outlineMenu.Dispose();emojiMenu.Dispose();quickMenu.Dispose();wordMenu.Dispose();tools.Dispose();if(document!=null){document.Dispose();document=null;}}base.Dispose(disposing);}
+ protected override void Dispose(bool disposing){if(disposing){revision++;scanRequested=false;CancelScanWait();inkPrefs.PreferencesChanged-=RefreshInk;penMenu.Dispose();markerMenu.Dispose();toolTips.Dispose();fillMenu.Dispose();outlineMenu.Dispose();emojiMenu.Dispose();quickMenu.Dispose();wordMenu.Dispose();tools.Dispose();if(document!=null){document.Dispose();document=null;}}base.Dispose(disposing);}
  internal sealed class Surface : Control {
   readonly EditorPane editor;
   internal Surface(EditorPane pane){editor=pane;DoubleBuffered=true;ResizeRedraw=true;}
@@ -460,7 +488,7 @@ internal sealed class EditorPane : UserControl {
       if(color.A!=0&&(type==EditKind.Rect||type==EditKind.Ellipse))using(var fill=new SolidBrush(color)){if(type==EditKind.Rect)g.FillRectangle(fill,geometry);else g.FillEllipse(fill,geometry);}
       using(var p=new Pen(editor.NewOutline(),Math.Max(1,editor.shapeWidth*ImageBox.Width/editor.frame.Width))){if(type==EditKind.Rect)g.DrawRectangle(p,geometry);else if(type==EditKind.Ellipse)g.DrawEllipse(p,geometry);else g.DrawLine(p,a,b);}
      }
-     else if(editor.path.Count>1){var color=type==EditKind.Highlighter?Color.FromArgb(115,editor.marker):editor.ink;using(var p=new Pen(color,Math.Max(2,(type==EditKind.Highlighter?editor.markerWidth:editor.penWidth)*ImageBox.Width/editor.frame.Width))){p.StartCap=p.EndCap=LineCap.Round;p.LineJoin=LineJoin.Round;g.DrawLines(p,editor.path.Select(Display).ToArray());}}
+     else if(editor.path.Count>1){var color=type==EditKind.Highlighter?Color.FromArgb(96,editor.marker):editor.ink;using(var p=new Pen(color,Math.Max(2,(type==EditKind.Highlighter?editor.markerWidth:editor.penWidth)*ImageBox.Width/editor.frame.Width))){p.StartCap=p.EndCap=LineCap.Round;p.LineJoin=LineJoin.Round;g.DrawLines(p,editor.path.Select(Display).ToArray());}}
     }
    }finally{g.Restore(state);}
    DrawSelection(g);
