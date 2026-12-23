@@ -433,14 +433,12 @@ internal sealed class Shade:Form {
  protected override void OnShown(EventArgs e){base.OnShown(e);Bounds=screen;}
  internal void Select(Rectangle r,Point[] path,bool outline){
   if(r==current&&path==null&&polygon==null&&outlineOnly==outline)return;
-  var previous=current;bool rectangle=polygon==null&&path==null&&!outline&&!outlineOnly;
+  var previous=current;
   current=r;polygon=path;outlineOnly=outline;
   if(Hint&&(previous.IsEmpty||current.IsEmpty)){Invalidate();return;}
-  if(!previous.IntersectsWith(screen)&&!r.IntersectsWith(screen))return;
-  if(rectangle){
-   previous.Offset(-screen.X,-screen.Y);r.Offset(-screen.X,-screen.Y);
-   using(var changed=new Region(previous)){changed.Xor(r);changed.Intersect(ClientRectangle);Invalidate(changed);}
-  }else{InvalidateSelection(previous);InvalidateSelection(current);}
+  // Restore the overlap from Frame too: XOR-only updates preserve stale strips inside the drag.
+  InvalidateSelection(previous);
+  InvalidateSelection(current);
  }
  void InvalidateSelection(Rectangle bounds){
   bounds.Intersect(screen);if(bounds.Width<=0||bounds.Height<=0)return;
